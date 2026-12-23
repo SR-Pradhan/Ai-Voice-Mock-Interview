@@ -1,8 +1,135 @@
-/* Simple, readable and fits a phone */
-body { font-family: system-ui, sans-serif; margin: 0; line-height: 1.5; }
-main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
-label { display: block; margin: 0.5rem 0; }
-input:not([type="checkbox"]), select { display: block; width: 100%; box-sizing: border-box; padding: 0.5rem; }
-input[type="checkbox"] { margin-right: 0.5rem; }
-button { padding: 0.6rem 1rem; margin: 0.5rem 0.5rem 0 0; }
-.error { border: 2px solid #c62828; padding: 0 1rem 1rem; }
+/* Font with very clear letter shapes, with fallbacks */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+
+/* Change colours here and the whole app follows */
+:root {
+  --ink: #14213d;
+  --muted: #5b6478;
+  --line: #d5dbe6;
+  --bg: #f3f6fa;
+  --card: #ffffff;
+  --accent: #0b6e69;
+  --accent-soft: #e0f2f0;
+  --danger: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+/* One centred panel per screen */
+main {
+  max-width: 38rem;
+  margin: 2rem auto;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--accent);
+  border-radius: 12px;
+}
+
+h1 { margin: 0 0 1.5rem; font-size: 1.75rem; line-height: 1.2; }
+
+/* Form fields */
+label, legend { display: block; font-weight: 700; }
+label { margin: 1.25rem 0 0; }
+fieldset { border: 0; margin: 1.25rem 0 0; padding: 0; }
+legend { margin-bottom: 0.5rem; padding: 0; }
+
+input:not([type="checkbox"]), select {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+/* Topic checkboxes shown as tappable chips */
+fieldset label {
+  display: inline-block;
+  position: relative;
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 400;
+  cursor: pointer;
+}
+/* Hidden visually, still usable by keyboard and screen readers */
+fieldset input { position: absolute; opacity: 0; }
+fieldset label:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+fieldset label:has(input:checked)::before { content: "✓ "; }
+
+/* Buttons: filled is the main action */
+button {
+  margin: 1.5rem 0.5rem 0 0;
+  padding: 0.75rem 1.4rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+/* A second button is the quieter, outlined one */
+button + button, .error button { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Clear outline for keyboard users */
+:focus-visible, fieldset label:has(input:focus-visible) {
+  outline: 3px solid #e09f1f;
+  outline-offset: 2px;
+}
+
+/* Interview summary */
+ul { list-style: none; margin: 0; padding: 0; }
+li { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+
+[role="status"] { color: var(--muted); }
+
+.error {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-left: 4px solid var(--danger);
+  background: #fdecea;
+}
+.error p { margin: 0; }
+.error button { margin-top: 0.75rem; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.row h1 { margin: 0; font-size: 1.25rem; }
+progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.tags { color: var(--muted); margin-bottom: 0; }
+.question { font-size: 1.5rem; font-weight: 700; line-height: 1.35; margin: 0.25rem 0; }
+button.link { margin: 0; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+
+/* Status pill */
+.badge { padding: 0.25rem 0.8rem; border-radius: 999px; background: var(--accent-soft); font-weight: 700; }
+.badge.listening { background: #fdecea; color: var(--danger); }
+.badge.processing { background: #fff3d6; }
+
+/* Large round mic button */
+.mic-area { text-align: center; margin: 2rem 0; color: var(--muted); }
+button.mic { width: 7.5rem; height: 7.5rem; margin: 0; border-radius: 50%; }
+button.mic.on {
+  background: var(--danger);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 calc(6px + var(--level) * 22px) rgb(179 38 30 / 0.18);
+}
+.transcript { padding: 1rem; background: var(--bg); border-radius: 8px; }
+h2 { font-size: 1.1rem; }

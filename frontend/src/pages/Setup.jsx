@@ -20,7 +20,10 @@ export default function Setup() {
     setError("");
     api.topics().then(setTopics).catch((e) => setError(e.message));
   }
-  useEffect(loadTopics, []);
+  // Braces matter: an effect must not return a value here
+  useEffect(() => {
+    loadTopics();
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault(); // stop the page reloading
@@ -42,6 +45,7 @@ export default function Setup() {
     }
   }
 
+  // Step 2: the summary
   if (session) {
     return (
       <main>
@@ -60,6 +64,7 @@ export default function Setup() {
     );
   }
 
+  // Step 1: the form
   return (
     <main>
       <h1>Set up your mock interview</h1>
@@ -99,6 +104,7 @@ export default function Setup() {
         <button disabled={busy || !selected.length}>
           {busy ? "Creating..." : "Review interview"}
         </button>
+        {!selected.length && <p role="status">Select at least one topic to continue.</p>}
       </form>
     </main>
   );

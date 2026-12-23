@@ -17,6 +17,7 @@ function getClientId() {
   }
 }
 
+// Shared by all calls: adds the ID, a timeout and readable errors
 async function request(path, { headers, ...options } = {}) {
   let response;
   try {
@@ -26,9 +27,11 @@ async function request(path, { headers, ...options } = {}) {
       headers: { "X-Client-Id": getClientId(), ...headers },
     });
   } catch {
+    // Network loss, timeout or a CORS block
     throw new Error("Cannot reach the server. Check your connection and retry.");
   }
 
+  // fetch does not throw on 404 or 500, so check it ourselves
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     const detail = typeof body.detail === "string" ? body.detail : null;
@@ -37,14 +40,27 @@ async function request(path, { headers, ...options } = {}) {
   return response.json();
 }
 
+// One function per endpoint
 export const api = {
   health: () => request("/health"),
   topics: () => request("/topics"),
   getSession: (id) => request(`/sessions/${id}`),
+
   createSession: (data) =>
     request("/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     }),
+
+  // FormData sets its own Content-Type, so we don't add one
+  transcribe: (sessionId, questionId, blob) => {
+    const form = new FormData();
+    const extension = blob.type.includes("mp4") ? "mp4" : "webm";
+    form.append("audio", blob, `answer.${extension}`);
+    return request(`/sessions/${sessionId}/questions/${questionId}/transcribe`, {
+      method: "POST",
+      body: form,
+    });
+  },
 };
