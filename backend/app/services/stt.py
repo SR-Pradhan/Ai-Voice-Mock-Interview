@@ -8,6 +8,12 @@ from app.config import settings
 URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 ATTEMPTS = 3  # first try plus 2 retries
 
+# Tells Whisper which technical words to expect, so it spells them correctly
+VOCABULARY = (
+    "Technical interview answer: React, Node.js, SQL, "
+    "arrays, linked lists, stacks, queues, hash maps."
+)
+
 
 class SttError(Exception):
     """Transcription failed."""
@@ -22,7 +28,8 @@ def transcribe(audio: bytes, filename: str, content_type: str) -> str:
                 files={"file": (filename, audio, content_type)},
                 # verbose_json also says how likely each part is to be silence
                 data={"model": settings.stt_model, "language": "en",
-                      "response_format": "verbose_json", "temperature": "0"},
+                      "response_format": "verbose_json", "temperature": "0",
+                      "prompt": VOCABULARY},
                 timeout=30,
             )
             # Rate limits and server errors are worth retrying

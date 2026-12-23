@@ -4,6 +4,13 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client.js";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 
+// Plain-language explanation for an answer that has no score
+function unscoredMessage(item) {
+  if (item.reason) return item.reason;
+  if (item.status === "skipped") return "You skipped this question.";
+  return "Not answered before the interview ended.";
+}
+
 export default function Report() {
   const { id } = useParams();
   const [report, setReport] = useState(null);
@@ -22,6 +29,7 @@ export default function Report() {
       setBusy(false);
     }
   }
+  // Use the saved report, or create it if there is none
   const load = () => run(() => api.getReport(id).catch(() => api.evaluate(id)));
 
   useEffect(() => {
@@ -43,7 +51,9 @@ export default function Report() {
   return (
     <main>
       <h1>Your report</h1>
-      <p className="score">{report.overall ?? "Not scored"}{report.overall && " / 5"}</p>
+      <p className="score">
+        {report.overall === null ? "Not scored" : `${report.overall} / 5`}
+      </p>
       <p>{report.evaluated} of {report.total} questions scored</p>
       <p>{report.summary}</p>
 
@@ -76,7 +86,7 @@ export default function Report() {
               ))}
             </div>
           ) : (
-            <p><strong>Not scored:</strong> {item.reason || item.status}</p>
+            <p><strong>Not scored:</strong> {unscoredMessage(item)}</p>
           )}
           <p>{item.feedback}</p>
         </section>
