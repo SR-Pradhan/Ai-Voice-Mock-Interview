@@ -1,31 +1,50 @@
-// Every backend call goes through this file, so errors and timeouts
-// are handled in one place.
+// Every backend call goes through this file
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-async function request(path, options = {}) {
+// A random ID that marks this browser as the owner of its sessions
+function getClientId() {
+  try {
+    let id = localStorage.getItem("clientId");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("clientId", id);
+    }
+    return id;
+  } catch {
+    // Storage blocked: keep one ID until the page is reloaded
+    window.fallbackClientId ??= crypto.randomUUID();
+    return window.fallbackClientId;
+  }
+}
+
+async function request(path, { headers, ...options } = {}) {
   let response;
   try {
     response = await fetch(`${BASE_URL}/api${path}`, {
-      // Give up after 90s. Render's free server can take about a minute to wake.
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(90_000), // Render can be slow to wake
       ...options,
+      headers: { "X-Client-Id": getClientId(), ...headers },
     });
   } catch {
-    // fetch throws on network loss, timeout or a CORS block
     throw new Error("Cannot reach the server. Check your connection and retry.");
   }
 
-  // fetch does NOT throw on 404 or 500, so check it ourselves
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     const detail = typeof body.detail === "string" ? body.detail : null;
     throw new Error(detail || `Request failed (${response.status})`);
   }
-
   return response.json();
 }
 
-// One small function per endpoint. More get added as we build.
 export const api = {
   health: () => request("/health"),
+  topics: () => request("/topics"),
+  getSession: (id) => request(`/sessions/${id}`),
+  createSession: (data) =>
+    request("/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }),
 };
