@@ -136,3 +136,9 @@ h2 { font-size: 1.1rem; }
 
 .actions { border-top: 1px solid var(--line); margin-top: 1.5rem; }
 .actions button { background: transparent; color: var(--accent); }
+.score { font-size: 3rem; font-weight: 700; color: var(--accent); margin: 0; }
+.item { border-top: 1px solid var(--line); padding-top: 1rem; }
+h3 { font-size: 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.5rem; }
+.tiles div { background: var(--accent-soft); border-radius: 8px; padding: 0.5rem; text-align: center; }
+.tiles strong { display: block; font-size: 1.2rem; }

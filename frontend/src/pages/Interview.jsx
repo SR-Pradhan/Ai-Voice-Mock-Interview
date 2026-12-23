@@ -1,6 +1,6 @@
 // One question at a time: hear it, answer it, check it, submit it
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client.js";
 import ErrorBanner from "../components/ErrorBanner.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -132,6 +132,7 @@ export default function Interview() {
         {session.status === "in_progress" && (
           <button type="button" disabled={processing} onClick={end}>Finish interview</button>
         )}
+        {session.status !== "in_progress" && <Link to={`/report/${id}`}>View report</Link>}
       </main>
     );
   }
