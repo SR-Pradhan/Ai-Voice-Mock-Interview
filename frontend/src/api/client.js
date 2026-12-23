@@ -63,4 +63,14 @@ export const api = {
       body: form,
     });
   },
+    saveAnswer: (sessionId, questionId, data) =>
+    request(`/sessions/${sessionId}/questions/${questionId}/answer`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }),
+  skip: (sessionId, questionId) =>
+    request(`/sessions/${sessionId}/questions/${questionId}/skip`, { method: "POST" }),
+  finish: (sessionId) =>
+    request(`/sessions/${sessionId}/finish`, { method: "POST" }),
 };

@@ -10,6 +10,7 @@ from app.deps import get_client_id, get_owned_session
 from app.models import InterviewSession, SessionQuestion
 from app.schemas import SessionCreate, SessionOut, Topic
 from app.services.question_provider import get_questions
+from datetime import datetime, timezone
 
 router = APIRouter(prefix="/api")
 
@@ -63,4 +64,16 @@ def list_sessions(
 @router.get("/sessions/{session_id}", response_model=SessionOut)
 def get_session(session: InterviewSession = Depends(get_owned_session)):
     """Used to resume after a page refresh."""
+    return session
+
+@router.post("/sessions/{session_id}/finish", response_model=SessionOut)
+def finish_session(
+    session: InterviewSession = Depends(get_owned_session),
+    db: Session = Depends(get_db),
+):
+    """Ends the interview. Calling it twice changes nothing."""
+    if session.status == "in_progress":
+        session.status = "completed"
+        session.ended_at = datetime.now(timezone.utc)
+        db.commit()
     return session

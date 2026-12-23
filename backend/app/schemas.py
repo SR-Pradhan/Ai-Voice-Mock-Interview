@@ -51,3 +51,8 @@ class SessionOut(BaseModel):
     status: str
     created_at: datetime
     questions: list[QuestionOut]
+    
+class AnswerIn(BaseModel):
+    """A confirmed transcript."""
+    transcript: str = Field(min_length=1, max_length=10_000)
+    duration_sec: int = Field(ge=0, le=150)

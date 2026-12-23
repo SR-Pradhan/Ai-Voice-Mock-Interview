@@ -1,4 +1,4 @@
-// One question at a time: hear it, answer it, check the transcript
+// One question at a time: hear it, answer it, check it, submit it
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api/client.js";
@@ -8,22 +8,29 @@ import { useRecorder } from "../hooks/useRecorder.js";
 import { useSpeech } from "../hooks/useSpeech.js";
 
 export default function Interview() {
-  const { id } = useParams(); // session ID from the URL
+  const { id } = useParams();
   const [session, setSession] = useState(null);
-  const [index, setIndex] = useState(0);
   const [transcript, setTranscript] = useState("");
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
-  const lastAudio = useRef(null); // kept so Retry needs no re-recording
+  const lastAudio = useRef(null); // recording and length, for Retry
+  const duration = useRef(0);
 
   const { speaking, speak, stop: stopSpeaking } = useSpeech();
 
-  async function transcribe(blob) {
-    lastAudio.current = blob;
+  // The server knows progress, so a refresh resumes at the right question
+  const question =
+    session?.status === "in_progress"
+      ? session.questions.find((q) => q.status === "pending")
+      : undefined;
+
+  async function transcribe(blob, seconds) {
+    lastAudio.current = { blob, seconds };
+    duration.current = seconds;
     setProcessing(true);
     setError("");
     try {
-      const result = await api.transcribe(id, session.questions[index].id, blob);
+      const result = await api.transcribe(id, question.id, blob);
       if (result.transcript) setTranscript(result.transcript);
       else setError("We couldn't hear any speech. Record your answer again.");
     } catch (e) {
@@ -34,10 +41,13 @@ export default function Interview() {
   }
 
   const recorder = useRecorder(transcribe);
-  const question = session?.questions[index];
 
-  useEffect(() => {
+  function load() {
+    setError("");
     api.getSession(id).then(setSession).catch((e) => setError(e.message));
+  }
+  useEffect(() => {
+    load();
   }, [id]);
 
   // Read each new question aloud
@@ -46,26 +56,82 @@ export default function Interview() {
     return stopSpeaking;
   }, [question?.id, speak, stopSpeaking]);
 
-  function record() {
-    stopSpeaking(); // so the mic doesn't pick up the question
+  function clear() {
     setTranscript("");
     setError("");
     lastAudio.current = null;
+  }
+
+  function record() {
+    stopSpeaking(); // so the mic doesn't pick up the question
+    clear();
     recorder.start();
   }
 
-  function next() {
-    setTranscript("");
+  // Shared by submit and skip. Buttons are disabled while it runs.
+  async function complete(action, status) {
+    setProcessing(true);
     setError("");
-    lastAudio.current = null;
-    setIndex(index + 1);
+    try {
+      await action();
+      const questions = session.questions.map((q) =>
+        q.id === question.id ? { ...q, status } : q
+      );
+      clear();
+      setSession({ ...session, questions });
+      // That was the last one, so end the interview
+      if (!questions.some((q) => q.status === "pending")) {
+        setSession(await api.finish(id));
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setProcessing(false);
+    }
   }
 
-  if (!question) {
+  const submit = () =>
+    complete(
+      () => api.saveAnswer(id, question.id, { transcript, duration_sec: duration.current }),
+      "answered"
+    );
+  const skip = () => complete(() => api.skip(id, question.id), "skipped");
+
+  async function end() {
+    if (!window.confirm("End the interview? Unsubmitted answers are lost.")) return;
+    stopSpeaking();
+    setProcessing(true);
+    setError("");
+    try {
+      setSession(await api.finish(id));
+      clear();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  if (!session) {
     return (
       <main>
+        <ErrorBanner message={error} onRetry={load} />
+        {!error && <p role="status">Loading interview...</p>}
+      </main>
+    );
+  }
+
+  // Nothing left to ask
+  if (!question) {
+    const answered = session.questions.filter((q) => q.status === "answered").length;
+    return (
+      <main>
+        <h1>Interview complete</h1>
+        <p>You answered {answered} of {session.questions.length} questions.</p>
         <ErrorBanner message={error} />
-        <p role="status">{error ? "" : "Loading interview..."}</p>
+        {session.status === "in_progress" && (
+          <button type="button" disabled={processing} onClick={end}>Finish interview</button>
+        )}
       </main>
     );
   }
@@ -74,26 +140,25 @@ export default function Interview() {
     : processing ? "Processing"
     : speaking ? "Speaking"
     : "Ready";
-  const isLast = index === session.questions.length - 1;
+  const busy = recorder.recording || processing;
   const time = `${Math.floor(recorder.seconds / 60)}:${String(recorder.seconds % 60).padStart(2, "0")}`;
 
   return (
     <main>
       <div className="row">
-        <h1>Question {index + 1} of {session.questions.length}</h1>
+        <h1>Question {question.position} of {session.questions.length}</h1>
         <StatusBadge status={status} />
       </div>
-      <progress value={index + 1} max={session.questions.length} />
+      <progress value={question.position} max={session.questions.length} />
 
       <p className="tags">{question.topic}, {question.difficulty}</p>
       <p className="question">{question.text}</p>
-      <button type="button" className="link" disabled={recorder.recording}
+      <button type="button" className="link" disabled={busy}
         onClick={() => speak(question.text)}>
         Repeat question
       </button>
 
       <div className="mic-area">
-        {/* --level drives the size of the ring while you speak */}
         <button type="button"
           className={recorder.recording ? "mic on" : "mic"}
           style={{ "--level": recorder.level }}
@@ -105,15 +170,22 @@ export default function Interview() {
       </div>
 
       <ErrorBanner message={recorder.error || error}
-        onRetry={error && lastAudio.current ? () => transcribe(lastAudio.current) : null} />
+        onRetry={error && !transcript && lastAudio.current
+          ? () => transcribe(lastAudio.current.blob, lastAudio.current.seconds)
+          : null} />
 
       {transcript && (
         <section>
           <h2>Your answer</h2>
           <p className="transcript">{transcript}</p>
-          {!isLast && <button type="button" onClick={next}>Next question</button>}
+          <button type="button" disabled={busy} onClick={submit}>Submit answer</button>
         </section>
       )}
+
+      <div className="actions">
+        <button type="button" disabled={busy} onClick={skip}>Skip question</button>
+        <button type="button" disabled={busy} onClick={end}>End interview</button>
+      </div>
     </main>
   );
 }
