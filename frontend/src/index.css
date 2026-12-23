@@ -1,7 +1,5 @@
-/* Font with very clear letter shapes, with fallbacks */
 @import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 
-/* Change colours here and the whole app follows */
 :root {
   --ink: #14213d;
   --muted: #5b6478;
@@ -12,133 +10,102 @@
   --accent-soft: #e0f2f0;
   --danger: #b3261e;
 }
-
 * { box-sizing: border-box; }
+body { margin: 0; padding: 0 1rem 3rem; background: var(--bg); color: var(--ink); font: 1rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; }
 
-body {
-  margin: 0;
-  padding: 1rem;
-  background: var(--bg);
-  color: var(--ink);
-  font: 1rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif;
-}
+/* Header */
+header { max-width: 68rem; margin: 0 auto; padding: 1rem 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--line); }
+header a { color: var(--ink); text-decoration: none; font-weight: 700; }
+.brand { font-size: 1.25rem; }
+.brand::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+nav a { display: inline-block; margin-left: 0.25rem; padding: 0.4rem 0.9rem; border-radius: 999px; }
+nav a.active { background: var(--accent-soft); color: var(--accent); }
 
-/* One centred panel per screen */
-main {
-  max-width: 38rem;
-  margin: 2rem auto;
-  padding: clamp(1.25rem, 5vw, 2.5rem);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-top: 6px solid var(--accent);
-  border-radius: 12px;
-}
+/* Default page panel */
+main { max-width: 40rem; margin: 2rem auto; padding: clamp(1.25rem, 4vw, 2.25rem); background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(20 33 61 / 0.07); }
+h1 { margin: 0 0 1.25rem; font-size: 1.6rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+a { color: var(--accent); }
 
-h1 { margin: 0 0 1.5rem; font-size: 1.75rem; line-height: 1.2; }
+/* Home: dark scorecard beside the setup form */
+.home { max-width: 68rem; margin: 2rem auto; display: grid; gap: 1.5rem; }
+@media (min-width: 52rem) { .home { grid-template-columns: 1fr 1.1fr; } }
+.home main { margin: 0; max-width: none; }
+.intro { padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 16px; background: var(--ink); color: #fff; }
+.intro h2 { margin: 0 0 1rem; font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.12; }
+.intro p { color: #b9c2d6; }
+.intro dl { margin: 1.5rem 0 0; }
+.intro dl div { padding: 0.85rem 0; border-top: 1px solid #33436b; }
+.intro dt { font-weight: 700; color: #5eead4; }
+.intro dd { margin: 0; color: #dbe2f0; }
+/* Five segments show the 1 to 5 scale */
+.intro dl div::after { content: ""; display: block; height: 4px; margin-top: 0.6rem; background: repeating-linear-gradient(90deg, #33436b 0 calc(20% - 4px), transparent 0 20%); }
 
-/* Form fields */
+/* Forms */
 label, legend { display: block; font-weight: 700; }
-label { margin: 1.25rem 0 0; }
-fieldset { border: 0; margin: 1.25rem 0 0; padding: 0; }
+label { margin-top: 1.1rem; }
+fieldset { border: 0; margin: 1.1rem 0 0; padding: 0; }
 legend { margin-bottom: 0.5rem; padding: 0; }
-
-input:not([type="checkbox"]), select {
-  display: block;
-  width: 100%;
-  margin-top: 0.4rem;
-  padding: 0.7rem 0.8rem;
-  font: inherit;
-  font-weight: 400;
-  color: inherit;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-/* Topic checkboxes shown as tappable chips */
-fieldset label {
-  display: inline-block;
-  position: relative;
-  margin: 0 0.5rem 0.5rem 0;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-weight: 400;
-  cursor: pointer;
-}
-/* Hidden visually, still usable by keyboard and screen readers */
+input:not([type="checkbox"]), select { display: block; width: 100%; margin-top: 0.35rem; padding: 0.7rem 0.8rem; font: inherit; font-weight: 400; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+fieldset label { display: inline-block; position: relative; margin: 0 0.4rem 0.5rem 0; padding: 0.45rem 0.95rem; border: 1px solid var(--line); border-radius: 999px; font-weight: 400; cursor: pointer; }
 fieldset input { position: absolute; opacity: 0; }
-fieldset label:has(input:checked) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  font-weight: 700;
-}
-fieldset label:has(input:checked)::before { content: "✓ "; }
+fieldset label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 
-/* Buttons: filled is the main action */
-button {
-  margin: 1.5rem 0.5rem 0 0;
-  padding: 0.75rem 1.4rem;
-  font: inherit;
-  font-weight: 700;
-  color: #fff;
-  background: var(--accent);
-  border: 2px solid var(--accent);
-  border-radius: 8px;
-  cursor: pointer;
-}
-/* A second button is the quieter, outlined one */
+/* Buttons */
+button { margin: 1.25rem 0.5rem 0 0; padding: 0.75rem 1.4rem; font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 2px solid var(--accent); border-radius: 8px; cursor: pointer; }
 button + button, .error button { background: transparent; color: var(--accent); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
+form > button { width: 100%; }
+button.link { margin: 0; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+:focus-visible, fieldset label:has(input:focus-visible) { outline: 3px solid #e09f1f; outline-offset: 2px; }
 
-/* Clear outline for keyboard users */
-:focus-visible, fieldset label:has(input:focus-visible) {
-  outline: 3px solid #e09f1f;
-  outline-offset: 2px;
-}
-
-/* Interview summary */
+/* Lists, messages */
 ul { list-style: none; margin: 0; padding: 0; }
 li { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
-
 [role="status"] { color: var(--muted); }
-
-.error {
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border-left: 4px solid var(--danger);
-  background: #fdecea;
-}
+.error { margin-bottom: 1rem; padding: 1rem; border-left: 4px solid var(--danger); background: #fdecea; }
 .error p { margin: 0; }
 .error button { margin-top: 0.75rem; }
+
+/* Interview */
 .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.row h1 { margin: 0; font-size: 1.25rem; }
+.row h1 { margin: 0; font-size: 1.2rem; }
 progress { width: 100%; height: 6px; accent-color: var(--accent); }
 .tags { color: var(--muted); margin-bottom: 0; }
-.question { font-size: 1.5rem; font-weight: 700; line-height: 1.35; margin: 0.25rem 0; }
-button.link { margin: 0; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
-
-/* Status pill */
+.question { font-size: 1.6rem; font-weight: 700; line-height: 1.35; margin: 0.25rem 0 0.5rem; }
 .badge { padding: 0.25rem 0.8rem; border-radius: 999px; background: var(--accent-soft); font-weight: 700; }
 .badge.listening { background: #fdecea; color: var(--danger); }
 .badge.processing { background: #fff3d6; }
-
-/* Large round mic button */
 .mic-area { text-align: center; margin: 2rem 0; color: var(--muted); }
-button.mic { width: 7.5rem; height: 7.5rem; margin: 0; border-radius: 50%; }
-button.mic.on {
-  background: var(--danger);
-  border-color: var(--danger);
-  box-shadow: 0 0 0 calc(6px + var(--level) * 22px) rgb(179 38 30 / 0.18);
-}
+button.mic { width: 9rem; height: 9rem; margin: 0; border-radius: 50%; font-size: 1.15rem; }
+button.mic.on { background: var(--danger); border-color: var(--danger); box-shadow: 0 0 0 calc(6px + var(--level) * 24px) rgb(248 113 113 / 0.25); }
 .transcript { padding: 1rem; background: var(--bg); border-radius: 8px; }
-h2 { font-size: 1.1rem; }
-
 .actions { border-top: 1px solid var(--line); margin-top: 1.5rem; }
 .actions button { background: transparent; color: var(--accent); }
-.score { font-size: 3rem; font-weight: 700; color: var(--accent); margin: 0; }
+
+/* Dark panel while interviewing */
+main:has(.mic-area) { --muted: #b9c2d6; --line: #33436b; --bg: #223358; --accent: #5eead4; --accent-soft: #223358; background: #14213d; color: #fff; max-width: 46rem; }
+main:has(.mic-area) button { color: #0b1a2e; }
+main:has(.mic-area) button.link, main:has(.mic-area) .actions button { color: var(--accent); }
+main:has(.mic-area) button.mic.on { color: #fff; }
+main:has(.mic-area) .error, main:has(.mic-area) .error button, main:has(.mic-area) .badge.processing { color: #14213d; }
+
+/* Report */
+.score { font-size: 3.5rem; font-weight: 700; color: var(--accent); margin: 0; }
 .item { border-top: 1px solid var(--line); padding-top: 1rem; }
-h3 { font-size: 1rem; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.5rem; }
-.tiles div { background: var(--accent-soft); border-radius: 8px; padding: 0.5rem; text-align: center; }
-.tiles strong { display: block; font-size: 1.2rem; }
+.tiles div { background: var(--accent-soft); border-radius: 8px; padding: 0.6rem; text-align: center; text-transform: capitalize; }
+.tiles strong { display: block; font-size: 1.3rem; }
+/* Compact home: fits a laptop screen */
+.home { margin: 1.25rem auto; align-items: start; }
+.intro { padding: 1.75rem; }
+.intro h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
+.intro dl { margin-top: 1rem; }
+.intro dl div { padding: 0.65rem 0; }
+.intro dl div::after { display: none; } /* removes the empty bars */
+.home main { padding: 1.5rem 1.75rem; box-shadow: none; }
+.home main h1 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+.home label, .home fieldset { margin-top: 0.8rem; }
+.home input:not([type="checkbox"]), .home select { padding: 0.5rem 0.75rem; }
+.home form > button { margin-top: 1rem; }

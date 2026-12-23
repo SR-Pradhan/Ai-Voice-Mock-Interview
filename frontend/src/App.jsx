@@ -1,17 +1,28 @@
-// Maps each URL to a page
-import { Routes, Route } from "react-router-dom";
+// Header on every page, then the page that matches the URL
+import { Link, NavLink, Routes, Route } from "react-router-dom";
+import History from "./pages/History.jsx";
+import Home from "./pages/Home.jsx";
 import Interview from "./pages/Interview.jsx";
-import Setup from "./pages/Setup.jsx";
 import Report from "./pages/Report.jsx";
-
+import Setup from "./pages/Setup.jsx";
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Setup />} />
-      {/* Placeholder until v0.4 */}
-     <Route path="/interview/:id" element={<Interview />} />
-     <Route path="/report/:id" element={<Report />} />
-    </Routes>
+    <>
+      <header>
+        <Link className="brand" to="/">Mock Interview</Link>
+        <nav>
+          <NavLink to="/setup">New interview</NavLink>
+          <NavLink to="/history">History</NavLink>
+        </nav>
+      </header>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/setup" element={<Setup />} />
+        <Route path="/interview/:id" element={<Interview />} />
+        <Route path="/report/:id" element={<Report />} />
+        <Route path="/history" element={<History />} />
+      </Routes>
+    </>
   );
 }

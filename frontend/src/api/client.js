@@ -44,8 +44,10 @@ async function request(path, { headers, ...options } = {}) {
 export const api = {
   health: () => request("/health"),
   topics: () => request("/topics"),
-  getSession: (id) => request(`/sessions/${id}`),
 
+  // Sessions
+  listSessions: () => request("/sessions"),
+  getSession: (id) => request(`/sessions/${id}`),
   createSession: (data) =>
     request("/sessions", {
       method: "POST",
@@ -53,7 +55,7 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
-  // FormData sets its own Content-Type, so we don't add one
+  // Answers. FormData sets its own Content-Type, so we don't add one
   transcribe: (sessionId, questionId, blob) => {
     const form = new FormData();
     const extension = blob.type.includes("mp4") ? "mp4" : "webm";
@@ -63,7 +65,7 @@ export const api = {
       body: form,
     });
   },
-    saveAnswer: (sessionId, questionId, data) =>
+  saveAnswer: (sessionId, questionId, data) =>
     request(`/sessions/${sessionId}/questions/${questionId}/answer`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -73,4 +75,8 @@ export const api = {
     request(`/sessions/${sessionId}/questions/${questionId}/skip`, { method: "POST" }),
   finish: (sessionId) =>
     request(`/sessions/${sessionId}/finish`, { method: "POST" }),
+
+  // Report
+  getReport: (id) => request(`/sessions/${id}/report`),
+  evaluate: (id) => request(`/sessions/${id}/evaluate`, { method: "POST" }),
 };
