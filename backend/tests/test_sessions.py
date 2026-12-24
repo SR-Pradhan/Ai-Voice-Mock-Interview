@@ -251,3 +251,24 @@ def test_follow_up_limit_is_two_per_session(client, session, monkeypatch):
     saved = client.get(f"/api/sessions/{session['id']}").json()
     assert sum(q["category"].startswith("Follow-up:") for q in saved["questions"]) == 2
     assert len(saved["questions"]) == 4
+
+
+def test_follow_up_service_failure_does_not_undo_saved_answer(client, session, monkeypatch):
+    from app.api import answers
+
+    url = answer_url(session)
+    payload = {
+        "transcript": "I used caching to reduce database load for frequently accessed records.",
+        "duration_sec": 14,
+    }
+    assert client.put(url + "/answer", json=payload).status_code == 200
+
+    def unavailable(*_):
+        raise answers.LlmError("provider unavailable")
+
+    monkeypatch.setattr(answers, "generate_follow_up", unavailable)
+    assert client.post(url + "/follow-up").status_code == 503
+
+    saved = client.get(f"/api/sessions/{session['id']}").json()
+    assert saved["questions"][0]["status"] == "answered"
+    assert len(saved["questions"]) == 2
