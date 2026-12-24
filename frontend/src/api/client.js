@@ -51,6 +51,7 @@ export const api = {
     form.append("audio", blob, `answer.${extension}`);
     return request(`/sessions/${sessionId}/questions/${questionId}/transcribe`, { method: "POST", body: form });
   },
+  createFollowUp: (sessionId, questionId) => request(`/sessions/${sessionId}/questions/${questionId}/follow-up`, { method: "POST" }),
   saveAnswer: (sessionId, questionId, data) => request(`/sessions/${sessionId}/questions/${questionId}/answer`, {
     method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
   }),
