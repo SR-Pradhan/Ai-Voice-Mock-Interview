@@ -6,6 +6,8 @@ from app.database import get_db
 from app.deps import get_owned_session
 from app.models import Answer, InterviewSession, SessionQuestion
 from app.schemas import AnswerIn
+from app.services.followups import generate_follow_up
+from app.services.llm import LlmError
 from app.services.stt import SttError, transcribe
 
 router = APIRouter(prefix="/api/sessions/{session_id}/questions/{question_id}")
@@ -84,3 +86,52 @@ def skip_question(
     question.status = "skipped"
     db.commit()
     return {"status": "skipped"}
+
+@router.post("/follow-up")
+def create_follow_up(
+    question_id: int,
+    session: InterviewSession = Depends(get_owned_session),
+    db: Session = Depends(get_db),
+):
+    """Optionally append one targeted follow-up after an answer is safely saved."""
+    question = find_open_question(session, question_id)
+    if question.status != "answered" or question.answer is None:
+        raise HTTPException(409, "Submit an answer before requesting a follow-up")
+
+    # A stable marker makes repeated requests idempotent for each parent question.
+    marker = f"Follow-up:{question.id}"
+    existing = next((item for item in session.questions if item.category == marker), None)
+    if existing:
+        return {"question": existing, "created": False}
+
+    follow_up_count = sum(item.category.startswith("Follow-up:") for item in session.questions)
+    if follow_up_count >= 2:
+        return {"question": None, "created": False, "limit_reached": True}
+
+    transcript = question.answer.transcript
+    # Short answers do not provide enough context for a fair technical probe.
+    if len(transcript.split()) < 5:
+        return {"question": None, "created": False}
+
+    try:
+        decision = generate_follow_up(question.text, transcript)
+    except LlmError as error:
+        # The original answer is already committed; the UI can continue normally.
+        raise HTTPException(503, "Adaptive follow-up is temporarily unavailable") from error
+
+    if not decision.should_ask or not decision.question:
+        return {"question": None, "created": False}
+
+    follow_up = SessionQuestion(
+        session_id=session.id,
+        position=max(item.position for item in session.questions) + 1,
+        text=decision.question,
+        category=marker,
+        topic=question.topic,
+        difficulty=question.difficulty,
+        status="pending",
+    )
+    db.add(follow_up)
+    db.commit()
+    db.refresh(follow_up)
+    return {"question": follow_up, "created": True}
