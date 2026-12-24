@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # The only allowed values. Anything else is rejected.
-Topic = Literal["React", "Node.js", "DSA", "System Design", "SQL"]
+Topic = Literal["React", "Node.js", "FastAPI", "DSA", "System Design", "SQL"]
 Difficulty = Literal["Easy", "Medium", "Hard"]
 
 

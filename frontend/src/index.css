@@ -109,3 +109,4 @@ main:has(.mic-area) .error, main:has(.mic-area) .error button, main:has(.mic-are
 .home label, .home fieldset { margin-top: 0.8rem; }
 .home input:not([type="checkbox"]), .home select { padding: 0.5rem 0.75rem; }
 .home form > button { margin-top: 1rem; }
+.tiles div { font-size: 0.85rem; overflow-wrap: anywhere; }

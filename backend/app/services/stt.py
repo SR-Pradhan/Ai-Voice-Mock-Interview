@@ -10,7 +10,7 @@ ATTEMPTS = 3  # first try plus 2 retries
 
 # Tells Whisper which technical words to expect, so it spells them correctly
 VOCABULARY = (
-    "Technical interview answer: React, Node.js, SQL, "
+    "Technical interview answer: React, Node.js, FastAPI, Pydantic, SQL, "
     "arrays, linked lists, stacks, queues, hash maps."
 )
 
