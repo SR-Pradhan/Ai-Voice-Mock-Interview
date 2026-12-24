@@ -30,3 +30,20 @@ main>p[role=status]:before{content:"";display:inline-block;width:12px;height:12p
 .header-cta.active{color:#fff!important;background:#4356ce}
 @media(max-width:560px){.header-inner{width:calc(100% - 28px);min-height:66px;gap:10px}.header-inner nav{margin-left:auto;gap:2px}.header-inner nav a{padding:8px 9px;font-size:11px}.header-note{display:none}.header-cta{min-height:36px;padding:8px 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.header-cta{transition:none}}
+
+/* Interview state and transcript controls: make activity and review actions explicit. */
+.badge.thinking{color:#96651c;background:#fff6e5}
+.mic-status{display:flex;align-items:center;gap:7px;margin-top:9px;color:#a8b6d1;font-size:9px;font-weight:600}
+.mic-status>span{width:7px;height:7px;border-radius:50%;background:#8b98ad}
+.mic-status.mic-active>span{background:#50d5b0;box-shadow:0 0 0 4px rgba(80,213,176,.13)}
+.voice-orb-speaking .orb-center{box-shadow:0 0 0 8px rgba(129,146,255,.1),0 0 55px rgba(111,132,255,.55)}
+.voice-orb-listening .orb-center{box-shadow:0 0 0 9px rgba(80,213,176,.12),0 0 55px rgba(80,213,176,.3)}
+.voice-orb-thinking .orb-ring{border-color:rgba(255,204,125,.4)}
+.transcript-label{margin:17px 0 7px;color:#68758a;font-size:11px}
+.transcript-editor{display:block;width:100%;min-height:130px;resize:vertical;padding:14px;border:1px solid #dfe5ef;border-radius:10px;background:#f8f9fc;color:#46536c;font:13px/1.7 "DM Sans",sans-serif}
+.transcript-editor:focus{outline:3px solid rgba(83,104,232,.12);border-color:#8290f3}
+.transcript-editor:disabled{opacity:.7}
+.transcript-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}
+.transcript-actions>span{color:#929daf;font-size:10px}
+.transcript-actions button{flex:0 0 auto;margin:0}
+@media(max-width:560px){.transcript-actions{align-items:stretch;flex-direction:column}.transcript-actions button{width:100%}}
