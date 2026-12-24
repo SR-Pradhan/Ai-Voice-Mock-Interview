@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -122,9 +123,28 @@ def create_follow_up(
     if not decision.should_ask or not decision.question:
         return {"question": None, "created": False}
 
+    # Insert immediately after the answered question. Move later questions out
+    # of the way first so the unique (session_id, position) constraint stays valid.
+    db.execute(
+        update(SessionQuestion)
+        .where(
+            SessionQuestion.session_id == session.id,
+            SessionQuestion.position > question.position,
+        )
+        .values(position=SessionQuestion.position + 1000)
+    )
+    db.execute(
+        update(SessionQuestion)
+        .where(
+            SessionQuestion.session_id == session.id,
+            SessionQuestion.position > question.position + 1000,
+        )
+        .values(position=SessionQuestion.position - 999)
+    )
+
     follow_up = SessionQuestion(
         session_id=session.id,
-        position=max(item.position for item in session.questions) + 1,
+        position=question.position + 1,
         text=decision.question,
         category=marker,
         topic=question.topic,
