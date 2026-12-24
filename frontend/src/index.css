@@ -110,3 +110,29 @@ main:has(.mic-area) .error, main:has(.mic-area) .error button, main:has(.mic-are
 .home input:not([type="checkbox"]), .home select { padding: 0.5rem 0.75rem; }
 .home form > button { margin-top: 1rem; }
 .tiles div { font-size: 0.85rem; overflow-wrap: anywhere; }
+
+/* ---- Production polish ---- */
+body { min-height: 100vh; background: radial-gradient(60rem 30rem at 50% -10rem, #d9efec, transparent), var(--bg); }
+button, main a, nav a { transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s; }
+button:not(:disabled):not(.link):hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgb(20 33 61 / 0.16); }
+
+/* Links that are actions look like buttons */
+main > a { display: inline-block; margin-top: 1rem; padding: 0.7rem 1.3rem; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+
+/* History: each interview is a card */
+main li:has(a) { margin-bottom: 0.75rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; }
+main li:has(a):hover { border-color: var(--accent); box-shadow: 0 8px 20px rgb(20 33 61 / 0.08); }
+main li a { display: inline-block; margin-top: 0.5rem; font-weight: 700; }
+
+/* Report: wider, clear hierarchy */
+main:has(.score) { max-width: 52rem; }
+.score { margin-bottom: 0.5rem; padding: 1.25rem; text-align: center; border-radius: 14px; background: var(--ink); color: #5eead4; }
+main:has(.score) h2 { margin-top: 2rem; }
+.item { margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 14px; }
+.item h3 { margin-top: 0; }
+.tiles div { border-bottom: 3px solid var(--accent); }
+
+/* Spinner while a page is loading */
+main > p[role="status"]::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: 0.6rem; vertical-align: -0.15rem; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
