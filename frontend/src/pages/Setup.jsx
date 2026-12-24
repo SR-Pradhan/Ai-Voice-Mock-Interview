@@ -5,51 +5,70 @@ import ErrorBanner from "../components/ErrorBanner.jsx";
 import TopicPicker from "../components/TopicPicker.jsx";
 import "../styles/resume.css";
 
+const MAX_RESUME_SIZE = 5 * 1024 * 1024;
+
 export default function Setup() {
   const navigate = useNavigate();
   const fileRef = useRef(null);
   const [topics, setTopics] = useState([]);
   const [selected, setSelected] = useState([]);
   const [role, setRole] = useState("");
-  const [difficulty, setDifficulty] = useState("");
+  const [difficulty, setDifficulty] = useState("Medium");
   const [count, setCount] = useState(5);
   const [jobDescription, setJobDescription] = useState("");
   const [resume, setResume] = useState(null);
+  const [useResume, setUseResume] = useState(true);
+  const [dragActive, setDragActive] = useState(false);
   const [resumeBusy, setResumeBusy] = useState(false);
   const [session, setSession] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.topics().then(setTopics).catch((e) => setError(e.message));
+    let active = true;
+    api.topics().then((items) => { if (active) setTopics(items); })
+      .catch((e) => { if (active) setError(e.message); });
+    return () => { active = false; };
   }, []);
 
   async function handleResume(file) {
     if (!file) return;
     setError("");
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
       setError("Please choose a PDF resume.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Resume must be 5 MB or smaller.");
+    if (file.size > MAX_RESUME_SIZE) {
+      setError("Your resume must be 5 MB or smaller.");
       return;
     }
     setResumeBusy(true);
+    setResume(null);
     try {
       const parsed = await api.parseResume(file);
-      setResume({ ...parsed, file });
+      setResume(parsed);
+      setUseResume(true);
     } catch (e) {
       setError(e.message);
-      setResume(null);
     } finally {
       setResumeBusy(false);
       if (fileRef.current) fileRef.current.value = "";
     }
   }
 
+  function onDrop(event) {
+    event.preventDefault();
+    setDragActive(false);
+    handleResume(event.dataTransfer.files?.[0]);
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!selected.length) {
+      setError("Choose at least one interview topic.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -58,7 +77,7 @@ export default function Setup() {
         topics: selected,
         difficulty: difficulty || null,
         question_count: count,
-        resume_context: resume?.resume_context || null,
+        resume_context: useResume ? resume?.resume_context || null : null,
         job_description: jobDescription.trim() || null,
       });
       setSession(created);
@@ -69,89 +88,116 @@ export default function Setup() {
     }
   }
 
+  const skills = resume?.profile?.skills || [];
+  const projects = resume?.profile?.projects || [];
+  const experience = resume?.profile?.experience || [];
+
   if (session) {
     return (
-      <section className="setup-summary">
-        <span className="eyebrow">READY TO BEGIN</span>
-        <h2>Your interview is prepared.</h2>
-        <p>We've created {session.question_count} questions. Your resume and job description were used as context where provided; the original PDF is not retained.</p>
-        <div className="setup-summary-meta">
-          <span>{session.role || "General interview"}</span>
-          <span>{session.topics.join(" · ")}</span>
-          <span>{session.difficulty || "Mixed difficulty"}</span>
-          <span>{session.question_count} questions</span>
-          {resume && <span>Resume-informed</span>}
-          {jobDescription.trim() && <span>Job-specific</span>}
+      <main className="setup-complete">
+        <div className="setup-complete-icon" aria-hidden="true">✓</div>
+        <span className="eyebrow">YOUR SESSION IS READY</span>
+        <h1>You're all set.</h1>
+        <p className="setup-complete-copy">Your interview has been prepared. Review the details below before entering the voice interview room.</p>
+        <div className="setup-summary-grid">
+          <div><small>Target role</small><strong>{session.role || "General practice"}</strong></div>
+          <div><small>Difficulty</small><strong>{session.difficulty || "Mixed"}</strong></div>
+          <div><small>Questions</small><strong>{session.question_count}</strong></div>
+          <div><small>Topics</small><strong>{session.topics.join(" · ")}</strong></div>
         </div>
+        <div className="setup-context-status">
+          <span className={useResume && resume ? "context-check active" : "context-check"}>{useResume && resume ? "✓" : "–"}</span>
+          <div><b>{useResume && resume ? "Resume context included" : "Resume context not included"}</b><small>{useResume && resume ? "Questions were generated using your extracted resume details." : "Your interview uses the selected topics and role."}</small></div>
+        </div>
+        {jobDescription.trim() && <div className="setup-context-status"><span className="context-check active">✓</span><div><b>Job description included</b><small>Questions were tailored to the role context you provided.</small></div></div>}
         <div className="setup-summary-actions">
-          <button onClick={() => navigate(`/interview/${session.id}`)}>Enter interview room</button>
-          <button className="secondary-action" onClick={() => setSession(null)}>Edit setup</button>
+          <button type="button" onClick={() => navigate(`/interview/${session.id}`)}>Enter interview room <span aria-hidden="true">→</span></button>
+          <button type="button" className="secondary-action" onClick={() => setSession(null)}>Edit setup</button>
         </div>
-      </section>
+      </main>
     );
   }
 
   return (
     <section className="setup-card">
-      <h1>Configure your interview</h1>
-      <p className="setup-intro">Set your target role and topics. Add a resume or job description to make the questions more relevant to your experience.</p>
+      <div className="setup-card-heading">
+        <div><span className="eyebrow">INTERVIEW SETUP · 01</span><h1>Build your interview</h1><p className="setup-intro">Give your AI interviewer the context it needs to ask relevant questions about your experience.</p></div>
+        <div className="setup-time"><span aria-hidden="true">◷</span> 10–20 min</div>
+      </div>
+
       <ErrorBanner message={error} />
+
       <form className="setup-grid" onSubmit={handleSubmit}>
+        <div className="setup-section-label"><span>01</span><div><b>Interview details</b><small>Set the role and level you want to practise.</small></div></div>
         <label className="setup-field">
-          <span>Target role</span>
+          <span>Target role <small>Optional</small></span>
           <input value={role} maxLength={100} placeholder="e.g. Full Stack Developer" onChange={(e) => setRole(e.target.value)} />
         </label>
         <label className="setup-field">
-          <span>Difficulty</span>
+          <span>Difficulty level</span>
           <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
             <option value="">Mixed difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option>
           </select>
         </label>
 
-        <div className="resume-upload">
-          <div className="resume-upload-head">
-            <div><strong>Personalize with your resume</strong><small>PDF only · Up to 5 MB · Text-based PDFs work best. Your file is processed in memory and not stored.</small></div>
-            {resume && <span className="resume-upload-actions"><button type="button" className="resume-remove" onClick={() => setResume(null)}>Remove</button></span>}
-          </div>
-          <div className="resume-drop">
-            <span className="resume-file-icon">PDF</span>
-            <div className="resume-file-copy">
-              <b>{resume?.filename || "Upload your resume"}</b>
-              <small>{resumeBusy ? "Extracting and reviewing resume…" : resume ? "Resume parsed successfully" : "Add skills, projects and experience as interview context"}</small>
+        <div className="setup-section-label"><span>02</span><div><b>Personalize with your resume</b><small>Let the interviewer ask about your actual projects and experience.</small></div></div>
+        <div className={dragActive ? "resume-upload drag-active" : "resume-upload"}>
+          {!resume ? (
+            <div className="resume-drop" onDragOver={(e) => { e.preventDefault(); setDragActive(true); }} onDragLeave={() => setDragActive(false)} onDrop={onDrop}>
+              <div className="resume-upload-icon" aria-hidden="true">↑</div>
+              <div className="resume-file-copy">
+                <b>{resumeBusy ? "Analyzing your resume…" : "Drop your resume here"}</b>
+                <small>{resumeBusy ? "Extracting text and identifying skills, projects and experience." : "PDF format · Maximum 5 MB · Text-based PDFs recommended"}</small>
+              </div>
+              <button type="button" className="resume-choose" disabled={resumeBusy} onClick={() => fileRef.current?.click()}>{resumeBusy ? "Please wait…" : "Choose PDF"}</button>
+              <input ref={fileRef} className="resume-file-input" type="file" accept="application/pdf,.pdf" disabled={resumeBusy} onChange={(e) => handleResume(e.target.files?.[0])} aria-label="Choose PDF resume" />
             </div>
-            <div className="resume-upload-actions">
-              <input ref={fileRef} type="file" accept="application/pdf,.pdf" disabled={resumeBusy} onChange={(e) => handleResume(e.target.files?.[0])} aria-label="Upload PDF resume" />
+          ) : (
+            <div className="resume-parsed">
+              <div className="resume-parsed-icon" aria-hidden="true">PDF</div>
+              <div className="resume-file-copy"><b>{resume.filename || "Resume.pdf"}</b><small>Resume analyzed successfully · Original file is not stored</small></div>
+              <button type="button" className="resume-remove" onClick={() => { setResume(null); setUseResume(false); }}>Remove</button>
+              <button type="button" className="resume-choose" onClick={() => fileRef.current?.click()}>Replace</button>
+              <input ref={fileRef} className="resume-file-input" type="file" accept="application/pdf,.pdf" onChange={(e) => handleResume(e.target.files?.[0])} aria-label="Replace PDF resume" />
             </div>
-          </div>
-          {resume && <div className="resume-analysis">
-            <div className="resume-analysis-top"><b>{resume.profile.headline || resume.profile.name || "Extracted candidate profile"}</b><span>✓ ANALYZED</span></div>
-            <p className="resume-summary">{resume.profile.summary || "Profile extracted. The question generator will use the resume text as supporting context."}</p>
-            <div className="resume-chips">{resume.profile.skills.slice(0, 14).map((skill) => <span key={skill}>{skill}</span>)}</div>
-            <div className="resume-extract-list">
-              <div><b>PROJECTS</b><p>{resume.profile.projects.slice(0, 3).join(" · ") || "No projects detected"}</p></div>
-              <div><b>EXPERIENCE</b><p>{resume.profile.experience.slice(0, 3).join(" · ") || "No experience detected"}</p></div>
+          )}
+          {resumeBusy && <div className="resume-progress" role="status"><span /></div>}
+          {resume && (
+            <div className="resume-analysis">
+              <div className="resume-analysis-top"><div><small>EXTRACTED PROFILE</small><b>{resume.profile?.headline || resume.profile?.name || "Candidate profile"}</b></div><span>✓ ANALYZED</span></div>
+              {resume.profile?.summary && <p className="resume-summary">{resume.profile.summary}</p>}
+              {skills.length > 0 && <div className="resume-detail-group"><b>SKILLS IDENTIFIED</b><div className="resume-chips">{skills.slice(0, 16).map((skill) => <span key={skill}>{skill}</span>)}</div></div>}
+              <div className="resume-extract-list">
+                <div><b>PROJECTS</b><p>{projects.slice(0, 3).join(" · ") || "No projects detected"}</p></div>
+                <div><b>EXPERIENCE</b><p>{experience.slice(0, 3).join(" · ") || "No experience detected"}</p></div>
+              </div>
+              <label className="resume-use-toggle"><input type="checkbox" checked={useResume} onChange={(e) => setUseResume(e.target.checked)} /><span><b>Use this resume to personalize my questions</b><small>Questions will be grounded in the information extracted above.</small></span></label>
             </div>
-          </div>}
+          )}
+          <p className="resume-privacy"> <span aria-hidden="true">♢</span> Your PDF is processed in memory. It is not saved to disk or stored in the database.</p>
         </div>
 
-        <label className="setup-field" style={{ gridColumn: "1 / -1" }}>
-          <span>Job description <small>(optional)</small></span>
-          <textarea value={jobDescription} maxLength={8000} placeholder="Paste the job description to generate role-specific questions…" onChange={(e) => setJobDescription(e.target.value)} />
+        <div className="setup-section-label"><span>03</span><div><b>Add job context</b><small>Optional: tailor questions to a specific job description.</small></div></div>
+        <label className="setup-field setup-field-full">
+          <span>Job description <small>Optional</small></span>
+          <textarea value={jobDescription} maxLength={8000} placeholder="Paste the job description here. The interviewer will use it to focus on relevant skills and responsibilities…" onChange={(e) => setJobDescription(e.target.value)} />
+          <small className="field-counter">{jobDescription.length.toLocaleString()} / 8,000</small>
         </label>
 
+        <div className="setup-section-label"><span>04</span><div><b>Choose interview topics</b><small>Select the areas you want to be assessed on.</small></div></div>
         <div className="setup-topics">
           <TopicPicker topics={topics} selected={selected} onChange={setSelected} />
         </div>
 
         <label className="setup-field">
-          <span>Number of questions</span>
+          <span>Question count</span>
           <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
             {[3, 5, 7, 10].map((n) => <option key={n} value={n}>{n} questions</option>)}
           </select>
         </label>
         <div className="setup-submit-row">
-          <p>{selected.length ? `${selected.length} topic(s) selected` : "Choose at least one topic to continue."}</p>
-          <button disabled={busy || resumeBusy || !selected.length}>{busy ? "Preparing questions…" : resumeBusy ? "Analyzing resume…" : "Generate interview"}</button>
+          <div><b>{selected.length ? `${selected.length} topic(s) selected` : "Choose at least one topic"}</b><small>{useResume && resume ? "Resume-aware questions enabled" : "Standard topic-based questions"}{jobDescription.trim() ? " · Job context added" : ""}</small></div>
+          <button disabled={busy || resumeBusy || !selected.length}>{busy ? "Generating your interview…" : resumeBusy ? "Analyzing resume…" : "Generate interview questions →"}</button>
         </div>
       </form>
     </section>
