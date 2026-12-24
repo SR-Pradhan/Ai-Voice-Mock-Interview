@@ -15,6 +15,7 @@ export default function Interview() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState("");
   const lastAudio = useRef(null);
   const duration = useRef(0);
   const { speaking, speak, stop: stopSpeaking } = useSpeech();
@@ -78,6 +79,7 @@ export default function Interview() {
   async function complete(action, status) {
     setProcessing(true);
     setError("");
+    setNotice("");
     setNotice("");
     setNotice("");
 
@@ -303,6 +305,7 @@ export default function Interview() {
         </aside>
       </div>
 
+      {notice && <p className="interview-notice" role="status">{notice}</p>}
       {notice && <p className="interview-notice" role="status">{notice}</p>}
       {notice && <p className="interview-notice" role="status">{notice}</p>}
       <ErrorBanner
