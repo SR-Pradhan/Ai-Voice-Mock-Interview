@@ -13,6 +13,7 @@ export default function Interview() {
   const [transcript, setTranscript] = useState("");
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const lastAudio = useRef(null);
   const duration = useRef(0);
   const { speaking, speak, stop: stopSpeaking } = useSpeech();
@@ -76,19 +77,27 @@ export default function Interview() {
   async function complete(action, status) {
     setProcessing(true);
     setError("");
+    setNotice("");
 
     try {
       await action();
-      const questions = session.questions.map((item) =>
-        item.id === question.id ? { ...item, status } : item
-      );
+
+      // Generate a follow-up only after saving the answer. AI failure must not
+      // undo the answer or block the candidate from moving through the session.
+      if (status === "answered") {
+        try {
+          await api.createFollowUp(id, question.id);
+        } catch {
+          setNotice("Your answer was saved, but an adaptive follow-up could not be generated.");
+        }
+      }
 
       clear();
-      setSession({ ...session, questions });
-
-      if (!questions.some((item) => item.status === "pending")) {
-        setSession(await api.finish(id));
+      let updated = await api.getSession(id);
+      if (!updated.questions.some((item) => item.status === "pending")) {
+        updated = await api.finish(id);
       }
+      setSession(updated);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -292,6 +301,7 @@ export default function Interview() {
         </aside>
       </div>
 
+      {notice && <p className="interview-notice" role="status">{notice}</p>}
       <ErrorBanner
         message={recorder.error || error}
         onRetry={error && !transcript && lastAudio.current
