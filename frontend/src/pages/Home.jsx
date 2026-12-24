@@ -36,8 +36,8 @@ export default function Home() {
         <div><span className="stat-icon">↗</span><span><b>Progress you can use</b><small>Specific ways to improve</small></span></div>
       </section>
 
+      {/* The setup form is available directly from the overview for a shorter start path. */}
       <section className="setup-section" id="setup">
-        <div className="section-heading"><div><span className="eyebrow">LET'S GET STARTED</span><h2>Build your next practice session</h2><p>Choose what you want to work on. Your interviewer will take it from there.</p></div><span className="step-pill">01 / 02 &nbsp; Setup</span></div>
         <Setup />
       </section>
 
