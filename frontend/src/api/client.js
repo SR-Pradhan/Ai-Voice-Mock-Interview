@@ -53,6 +53,7 @@ export const api = {
   },
   createFollowUp: (sessionId, questionId) => request(`/sessions/${sessionId}/questions/${questionId}/follow-up`, { method: "POST" }),
   createFollowUp: (sessionId, questionId) => request(`/sessions/${sessionId}/questions/${questionId}/follow-up`, { method: "POST" }),
+  createFollowUp: (sessionId, questionId) => request(`/sessions/${sessionId}/questions/${questionId}/follow-up`, { method: "POST" }),
   saveAnswer: (sessionId, questionId, data) => request(`/sessions/${sessionId}/questions/${questionId}/answer`, {
     method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
   }),
