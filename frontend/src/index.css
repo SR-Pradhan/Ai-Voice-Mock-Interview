@@ -47,3 +47,6 @@ main>p[role=status]:before{content:"";display:inline-block;width:12px;height:12p
 .transcript-actions>span{color:#929daf;font-size:10px}
 .transcript-actions button{flex:0 0 auto;margin:0}
 @media(max-width:560px){.transcript-actions{align-items:stretch;flex-direction:column}.transcript-actions button{width:100%}}
+
+/* Non-blocking notice when an optional AI follow-up could not be generated. */
+.interview-notice{max-width:1000px;margin:14px auto;padding:11px 14px;border:1px solid #f0dfbd;border-radius:10px;color:#916c2f;background:#fffaf0;font-size:11px}
