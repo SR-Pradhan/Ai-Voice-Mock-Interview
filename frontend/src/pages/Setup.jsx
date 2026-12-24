@@ -5,6 +5,7 @@ import ErrorBanner from "../components/ErrorBanner.jsx";
 import TopicPicker from "../components/TopicPicker.jsx";
 import "../styles/resume.css";
 
+// Keep resume uploads small so PDF parsing stays responsive and predictable.
 const MAX_RESUME_SIZE = 5 * 1024 * 1024;
 
 export default function Setup() {
@@ -24,6 +25,7 @@ export default function Setup() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  // Load available interview topics once; ignore late responses after unmount.
   useEffect(() => {
     let active = true;
     api.topics().then((items) => { if (active) setTopics(items); })
@@ -31,6 +33,8 @@ export default function Setup() {
     return () => { active = false; };
   }, []);
 
+  // Validate and parse the selected PDF through the existing backend API.
+  // The returned profile is used for personalization; this component does not persist the PDF.
   async function handleResume(file) {
     if (!file) return;
     setError("");
@@ -57,12 +61,15 @@ export default function Setup() {
     }
   }
 
+  // Route drag-and-drop uploads through the same validation path as the file picker.
   function onDrop(event) {
     event.preventDefault();
     setDragActive(false);
     handleResume(event.dataTransfer.files?.[0]);
   }
 
+  // Create a session with the selected topics and optional resume/job context.
+  // Resume context is only sent when the candidate has enabled personalization.
   async function handleSubmit(event) {
     event.preventDefault();
     if (!selected.length) {
@@ -88,10 +95,12 @@ export default function Setup() {
     }
   }
 
+  // Normalize optional profile sections so the preview handles missing fields safely.
   const skills = resume?.profile?.skills || [];
   const projects = resume?.profile?.projects || [];
   const experience = resume?.profile?.experience || [];
 
+  // Show a confirmation screen after the API successfully creates the session.
   if (session) {
     return (
       <main className="setup-complete">
@@ -118,6 +127,7 @@ export default function Setup() {
     );
   }
 
+  // Main setup form: role, resume context, job description, topics, and question count.
   return (
     <section className="setup-card">
       <div className="setup-card-heading">
@@ -141,6 +151,7 @@ export default function Setup() {
         </label>
 
         <div className="setup-section-label"><span>02</span><div><b>Personalize with your resume</b><small>Let the interviewer ask about your actual projects and experience.</small></div></div>
+        {/* Resume upload and parsed-profile preview. */}
         <div className={dragActive ? "resume-upload drag-active" : "resume-upload"}>
           {!resume ? (
             <div className="resume-drop" onDragOver={(e) => { e.preventDefault(); setDragActive(true); }} onDragLeave={() => setDragActive(false)} onDrop={onDrop}>
@@ -195,6 +206,7 @@ export default function Setup() {
             {[3, 5, 7, 10].map((n) => <option key={n} value={n}>{n} questions</option>)}
           </select>
         </label>
+        {/* Keep the primary action and configuration status together. */}
         <div className="setup-submit-row">
           <div><b>{selected.length ? `${selected.length} topic(s) selected` : "Choose at least one topic"}</b><small>{useResume && resume ? "Resume-aware questions enabled" : "Standard topic-based questions"}{jobDescription.trim() ? " · Job context added" : ""}</small></div>
           <button disabled={busy || resumeBusy || !selected.length}>{busy ? "Generating your interview…" : resumeBusy ? "Analyzing resume…" : "Generate interview questions →"}</button>
