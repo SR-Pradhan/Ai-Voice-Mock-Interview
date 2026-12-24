@@ -142,3 +142,28 @@ def test_follow_up_service_failure_does_not_undo_saved_answer(client, session, m
     saved = client.get(f"/api/sessions/{session['id']}").json()
     assert saved["questions"][0]["status"] == "answered"
     assert len(saved["questions"]) == 2
+
+
+def test_follow_up_is_inserted_before_the_next_original_question(client, session, monkeypatch):
+    from app.api import answers
+
+    url = answer_url(session, 0)
+    assert client.put(url + "/answer", json={
+        "transcript": "I used Redis to cache frequently accessed data and reduce database load.",
+        "duration_sec": 15,
+    }).status_code == 200
+
+    class Decision:
+        should_ask = True
+        question = "How would you invalidate that cache when the underlying data changes?"
+
+    monkeypatch.setattr(answers, "generate_follow_up", lambda *_: Decision())
+    assert client.post(url + "/follow-up").json()["created"] is True
+
+    questions = client.get(f"/api/sessions/{session['id']}").json()["questions"]
+    assert [q["category"] for q in questions] == [
+        session["questions"][0]["category"],
+        f"Follow-up:{session['questions'][0]['id']}",
+        session["questions"][1]["category"],
+    ]
+    assert [q["position"] for q in questions] == [1, 2, 3]
