@@ -1,8 +1,10 @@
+/* Resume-aware interview setup: card shell and section heading. */
 .setup-card{max-width:900px;margin:0 auto;padding:clamp(24px,4vw,42px);border:1px solid #e5e9f1;border-radius:22px;background:#fff;box-shadow:0 20px 55px rgba(30,47,83,.07)}
 .setup-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:28px}
 .setup-card-heading h1{margin:8px 0 7px;color:#202c43;font:800 clamp(25px,3vw,31px)/1.2 "Manrope",sans-serif;letter-spacing:-1px}
 .setup-intro{max-width:620px;margin:0;color:#78849a;font-size:13px;line-height:1.75}
 .setup-time{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e8ebf3;border-radius:999px;color:#748097;background:#fafbfe;font-size:11px;font-weight:700;white-space:nowrap}
+/* Form grid, numbered section labels, and accessible field controls. */
 .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
 .setup-section-label{display:flex;align-items:center;gap:12px;grid-column:1/-1;padding-top:17px;border-top:1px solid #edf0f5}
 .setup-section-label>span{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#eef0ff;color:#586be1;font-size:11px;font-weight:800}
@@ -17,6 +19,7 @@
 .setup-field input:focus,.setup-field select:focus,.setup-field textarea:focus{border-color:#8794ef;box-shadow:0 0 0 3px rgba(108,126,235,.11)}
 .setup-field-full{grid-column:1/-1;position:relative}
 .field-counter{align-self:flex-end;color:#a0a9b8;font-size:10px}
+/* Resume upload states, parsing progress, and extracted-profile preview. */
 .resume-upload{grid-column:1/-1;min-width:0;padding:16px;border:1px solid #e2e7f1;border-radius:14px;background:#fafbfe;transition:border-color .18s,background .18s}
 .resume-upload.drag-active{border-color:#6879ed;background:#f2f4ff}
 .resume-drop,.resume-parsed{display:flex;align-items:center;gap:14px;min-height:88px;padding:16px;border:1px dashed #cbd4e6;border-radius:11px;background:#fff}
@@ -53,6 +56,7 @@
 .resume-use-toggle small{margin-top:3px;color:#8b96a9;font-size:9px;font-weight:400}
 .resume-privacy{margin:11px 2px 0;color:#929caf;font-size:10px;line-height:1.5}
 .resume-privacy span{margin-right:5px;color:#2b9b7d}
+/* Topic selection and primary session-creation action. */
 .setup-topics{grid-column:1/-1;min-width:0}
 .setup-topics fieldset{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:14px;border:1px solid #e4e9f2;border-radius:11px}
 .setup-topics legend{padding:0 6px;color:#43516b;font-size:11px;font-weight:800}
@@ -64,6 +68,7 @@
 .setup-submit-row>div b{color:#43516b;font-size:11px}
 .setup-submit-row>div small{margin-top:4px;color:#929caf;font-size:10px}
 .setup-submit-row button{min-width:230px;min-height:46px;margin:0}
+/* Confirmation screen shown after the session is created successfully. */
 .setup-complete{max-width:720px;margin:24px auto;padding:clamp(26px,4vw,42px);border:1px solid #e3e8f2;border-radius:20px;background:#fff;box-shadow:0 20px 55px rgba(30,47,83,.07)}
 .setup-complete-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:18px;border-radius:15px;background:#e9f8f2;color:#209b75;font-size:23px;font-weight:800}
 .setup-complete h1{margin:9px 0;color:#202c43;font:800 30px "Manrope",sans-serif;letter-spacing:-1px}
@@ -82,6 +87,8 @@
 .setup-summary-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .setup-summary-actions button{margin:0}
 .setup-summary-actions .secondary-action{border:1px solid #dfe5f0;background:#fff;color:#65728a;box-shadow:none}
+/* Tablet and mobile layout adjustments. */
 @media(max-width:680px){.setup-card{padding:22px 18px;border-radius:16px}.setup-card-heading{flex-direction:column}.setup-grid{grid-template-columns:1fr;gap:15px}.setup-section-label,.resume-upload,.setup-topics,.setup-field-full,.setup-submit-row{grid-column:1}.resume-extract-list{grid-template-columns:1fr}.setup-submit-row{align-items:stretch;flex-direction:column}.setup-submit-row button{width:100%;min-width:0}.resume-drop,.resume-parsed{align-items:flex-start;flex-wrap:wrap}.resume-file-copy{flex-basis:calc(100% - 60px)}.resume-choose{margin-left:auto}.setup-summary-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.resume-drop,.resume-parsed{gap:10px}.resume-choose,.resume-remove{font-size:9px;padding:7px 9px}.setup-summary-grid{grid-template-columns:1fr}.setup-summary-actions{flex-direction:column}.setup-summary-actions button{width:100%}}
+/* Respect reduced-motion preferences for the upload progress indicator. */
 @media(prefers-reduced-motion:reduce){.resume-progress span{animation:none}}
