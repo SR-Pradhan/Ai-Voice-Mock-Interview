@@ -44,11 +44,21 @@ export function useRecorder(onRecorded) {
       const audio = new AudioContext();
       const analyser = audio.createAnalyser();
       audio.createMediaStreamSource(stream).connect(analyser);
-      const samples = new Uint8Array(analyser.fftSize);
+      const samples = new Float32Array(analyser.fftSize);
+      let activeFrames = 0;
+
       const timer = setInterval(() => {
-        analyser.getByteTimeDomainData(samples);
-        const peak = Math.max(...samples.map((s) => Math.abs(s - 128)));
-        setLevel(Math.min(peak / 64, 1));
+        analyser.getFloatTimeDomainData(samples);
+
+        const peak = Math.max(...samples.map((s) => Math.abs(s)));
+        const rms = Math.sqrt(
+          samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length
+        );
+
+        // Require meaningful audio activity across at least two samples.
+        if (rms > 0.015) activeFrames += 1;
+
+        setLevel(Math.min(peak * 2, 1));
 
         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
         setSeconds(elapsed);
@@ -64,7 +74,11 @@ export function useRecorder(onRecorded) {
         setRecording(false);
         setLevel(0);
         const duration = Math.round((Date.now() - startedAt) / 1000);
-        callback.current(new Blob(chunks, { type: media.mimeType }), duration);
+        callback.current(
+          new Blob(chunks, { type: media.mimeType }),
+          duration,
+          activeFrames >= 2
+        );
       };
 
       recorder.current = media;

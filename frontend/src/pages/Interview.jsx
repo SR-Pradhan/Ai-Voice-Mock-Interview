@@ -24,7 +24,15 @@ export default function Interview() {
     : undefined;
 
   // Keep the original recording so a failed transcription request can be retried.
-  async function transcribe(blob, seconds) {
+  async function transcribe(blob, seconds, hasAudioActivity = true) {
+    if (!hasAudioActivity) {
+      lastAudio.current = null;
+      setTranscript("");
+      setProcessing(false);
+      setError("We couldn't hear any speech. Record your answer again.");
+      return;
+    }
+
     lastAudio.current = { blob, seconds };
     duration.current = seconds;
     setProcessing(true);

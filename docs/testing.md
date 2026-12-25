@@ -65,7 +65,7 @@ Command: `git diff --check`
 |---|---|---|
 | Microphone permission denied | Display a clear permission error with recovery instructions. | Verified |
 | Normal speech recording and transcription | Record spoken audio and display the generated transcript. | Verified |
-| Silent recording | Do not generate a transcript when no speech is detected. | Failed before fix; pending re-test |
+| Silent recording | Do not generate a transcript when no speech is detected. | Verified — rejected before transcription API request |
 
 **Microphone permission denied — browser test evidence**
 
