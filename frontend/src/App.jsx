@@ -61,7 +61,7 @@ function ProtectedApp() {
       <footer className="site-footer">
         <span>INTERVIX</span>
         <span>Practice. Perform. Get Hired.</span>
-        <span>© 2026 · Designed & Developed by SR · v0.9.0</span>
+        <span>© 2026 · Designed & Developed by SR · v0.9.1</span>
       </footer>
     </div>
   );
