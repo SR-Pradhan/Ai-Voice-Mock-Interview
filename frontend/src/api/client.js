@@ -18,6 +18,12 @@ async function request(path, { headers, ...options } = {}) {
     throw new Error("Cannot reach the server. Check your connection and retry.");
   }
 
+  if (response.status === 401 && token && !path.startsWith("/auth/")) {
+    sessionStorage.setItem("sessionExpired", "true");
+    window.dispatchEvent(new Event("auth:expired"));
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(

@@ -13,7 +13,10 @@ function ProtectedApp() {
   const { token, user, logout } = useAuth();
 
   if (!token) {
-    return <Navigate to="/auth" replace state={{ from: location }} />;
+    return <Navigate to="/auth" replace state={{
+      from: location,
+      sessionExpired: sessionStorage.getItem("sessionExpired") === "true",
+    }} />;
   }
 
   const isInterview = location.pathname.startsWith("/interview/");

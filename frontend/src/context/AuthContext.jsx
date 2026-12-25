@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { api } from "../api/client.js";
 
 const AuthContext = createContext(null);
@@ -14,6 +14,18 @@ function readUser() {
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => sessionStorage.getItem("authToken"));
   const [user, setUser] = useState(readUser);
+
+  useEffect(() => {
+    function handleSessionExpired() {
+      sessionStorage.removeItem("authToken");
+      sessionStorage.removeItem("authUser");
+      setToken(null);
+      setUser(null);
+    }
+
+    window.addEventListener("auth:expired", handleSessionExpired);
+    return () => window.removeEventListener("auth:expired", handleSessionExpired);
+  }, []);
 
   async function login(email, password) {
     const result = await api.login(email, password);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -7,6 +7,12 @@ export default function Auth() {
   const navigate = useNavigate();
   const { login, register } = useAuth();
   const isRegister = location.pathname === "/register";
+
+  useEffect(() => {
+    if (location.state?.sessionExpired) {
+      sessionStorage.removeItem("sessionExpired");
+    }
+  }, [location.state?.sessionExpired]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,6 +77,12 @@ export default function Auth() {
                 ? "Create an account to save your practice sessions and track your progress."
                 : "Sign in to continue your interview preparation."}
             </p>
+
+            {location.state?.sessionExpired && (
+              <div className="error" role="alert">
+                Your session has expired. Please sign in again.
+              </div>
+            )}
 
             {error && <div className="error" role="alert">{error}</div>}
 
