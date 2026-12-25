@@ -94,7 +94,7 @@ The demonstration covers:
 6. Answer submission and follow-up questions.
 7. AI evaluation and the final performance report.
 
-**Demo Video:** [Add Google Drive or YouTube recording link here]
+**Demo Video:** [Watch INTERVIX AI Voice Mock Interview Demo](https://drive.google.com/file/d/18Uqfw_iLF00NRNcjTNHNBqaZQOrmXIAI/view?usp=sharing)
 
 ## Application Screenshots
 
