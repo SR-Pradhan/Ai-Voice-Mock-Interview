@@ -622,6 +622,12 @@ Check Git whitespace:
 git diff --check
 ```
 
+### Manual Testing Video
+
+A browser-based recording demonstrating the live application workflow and manual testing:
+
+[Watch INTERVIX Manual Testing Recording](https://drive.google.com/file/d/1tWh-JH-D2ozXI6-6OIOFZ6ET7g6HWBin/view?usp=sharing)
+
 ---
 
 ## Deployment
