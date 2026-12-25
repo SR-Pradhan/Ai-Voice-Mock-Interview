@@ -1,92 +1,682 @@
-# AI Voice Mock Interview
 
-A voice mock interview: pick topics, hear each question, answer aloud, and get a scored report.
+<div align="center">
 
-- **Live demo:** https://ai-voice-mock-interview-mu.vercel.app
-- **API health:** https://ai-voice-mock-interview-api.onrender.com/api/health
-- **Reviewer access:** no login. Use Chrome and allow the microphone. The first request can take about a minute while the free server wakes.
+# INTERVIX
+### AI-Powered Voice Mock Interview Platform
 
-## Architecture
-React (Vercel) -> FastAPI (Render) -> PostgreSQL (Neon)
+**Practice. Perform. Get Hired.**
 
-FastAPI also calls Groq for speech to text and evaluation. API keys stay on the server.
+A full-stack platform for practicing technical interviews through voice conversations, AI-powered answer evaluation, and personalized performance reports.
 
-- `backend/app/api`: routes
-- `backend/app/services`: question provider, speech to text, LLM, evaluation
-- `frontend/src`: pages, components, speech and recorder hooks
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)](https://postgresql.org/)
+[![Vercel](https://img.shields.io/badge/Frontend-Vercel-black?logo=vercel)](https://vercel.com/)
+[![Render](https://img.shields.io/badge/Backend-Render-46E3B7?logo=render&logoColor=black)](https://render.com/)
 
-## Run locally
-Needs Python 3.12, Node 20.19+ or 22.12+, a PostgreSQL URL and a Groq API key.
+[Live Application](https://ai-voice-mock-interview-mu.vercel.app) · [GitHub Repository](https://github.com/SR-Pradhan/Ai-Voice-Mock-Interview) · [API Documentation](https://ai-voice-mock-interview-api.onrender.com/docs)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Live Application](#live-application)
+- [Demo Video](#demo-video)
+- [Application Screenshots](#application-screenshots)
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [System Architecture](#system-architecture)
+- [MargdarshakAI Integration Boundary](#margdarshakai-integration-boundary)
+- [Interview Workflow](#interview-workflow)
+- [API Documentation](#api-documentation)
+- [Database Design](#database-design)
+- [AI and Speech Providers](#ai-and-speech-providers)
+- [Evaluation Methodology](#evaluation-methodology)
+- [Security and Reliability](#security-and-reliability)
+- [Local Setup](#local-setup)
+- [Environment Variables](#environment-variables)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Limitations and Future Improvements](#limitations-and-future-improvements)
+- [Assignment Notes](#assignment-notes)
+
+---
+
+## Overview
+
+INTERVIX is a full-stack AI-powered mock interview application designed to help candidates prepare for technical interviews in a voice-first environment.
+
+Candidates can configure interviews based on technical topics, difficulty, and optional resume or job-description context. The application asks questions aloud, records spoken responses, transcribes answers, and generates structured AI feedback.
+
+The platform focuses on the complete interview lifecycle:
+
+- Interview configuration
+- Question generation and delivery
+- Voice-based answer capture
+- Speech-to-text transcription
+- AI-powered answer evaluation
+- Structured performance reporting
+- Persistent interview history
+
+The goal is to provide candidates with a practical interview environment where they can practice communicating technical knowledge and identify areas for improvement.
+
+## Live Application
+
+| Component | URL |
+|---|---|
+| Frontend | https://ai-voice-mock-interview-mu.vercel.app |
+| Backend API | https://ai-voice-mock-interview-api.onrender.com |
+| API Health | https://ai-voice-mock-interview-api.onrender.com/api/health |
+| Swagger Documentation | https://ai-voice-mock-interview-api.onrender.com/docs |
+| GitHub Repository | https://github.com/SR-Pradhan/Ai-Voice-Mock-Interview |
+
+Create an account and sign in to use the application. Allow microphone access when prompted.
+
+> **Deployment note:** The backend uses a free hosting instance and may experience a cold start after inactivity.
+
+## Demo Video
+
+A short walkthrough demonstrating the complete INTERVIX interview experience.
+
+**Demo duration:** 3–5 minutes
+
+The demonstration covers:
+
+1. User registration and login.
+2. Interview setup and configuration.
+3. Topic and difficulty selection.
+4. Voice-based question playback.
+5. Microphone recording and speech transcription.
+6. Answer submission and follow-up questions.
+7. AI evaluation and the final performance report.
+
+**Demo Video:** [Add Google Drive or YouTube recording link here]
+
+## Application Screenshots
+
+The following screenshots demonstrate key areas of the application.
+
+### Interview Setup
+
+![Interview Setup](docs/screenshots/setup1.png)
+
+### Interview Configuration
+
+![Interview Configuration](docs/screenshots/setup3.png)
+
+### Resume Personalization
+
+![Resume Personalization](docs/screenshots/resume-personalization.png)
+
+### Application Overview
+
+![Application Overview](docs/screenshots/overview.png)
+
+---
+
+## Features
+
+### 1. Interview Configuration
+
+- Select one or more technical topics.
+- Choose Easy, Medium, or Hard difficulty.
+- Configure the number of interview questions.
+- Optionally provide a target role.
+- Upload a resume PDF for contextual question generation.
+- Provide a job description for role-specific preparation.
+- Review interview settings before starting.
+
+### 2. Voice-Based Interview
+
+- Displays one question at a time.
+- Reads questions aloud using browser text-to-speech.
+- Records spoken answers through the microphone.
+- Converts recorded audio into text using Groq Whisper.
+- Displays transcripts for review.
+- Supports repeating questions.
+- Supports answer submission and question skipping.
+- Supports follow-up questions based on candidate answers.
+- Saves interview progress for later review.
+
+### 3. AI-Powered Evaluation
+
+Evaluates eligible answers across five dimensions:
+
+- Accuracy
+- Depth
+- Clarity
+- Relevance
+- Communication
+
+Provides structured feedback and scores for individual answers.
+
+### 4. Performance Reports
+
+- Overall interview score.
+- Per-question evaluation.
+- Individual answer feedback.
+- Performance summary.
+- Identified strengths.
+- Areas requiring improvement.
+- Persistent interview reports.
+
+### 5. Authentication and Session Management
+
+- User registration and login.
+- Argon2 password hashing.
+- JWT-based authentication.
+- User-specific interview history.
+- Backend session ownership checks.
+- Authentication expiry handling.
+
+---
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, React Router, Vite |
+| Backend | Python, FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Driver | Psycopg |
+| Authentication | JWT, Argon2 |
+| Speech-to-Text | Groq Whisper |
+| Language Model | Groq API |
+| Text-to-Speech | Browser Web Speech API |
+| Audio Recording | MediaRecorder API |
+| Resume Processing | PyPDF |
+| Testing | Pytest |
+| Frontend Deployment | Vercel |
+| Backend Deployment | Render |
+
+---
+
+## System Architecture
+
+INTERVIX follows a modular full-stack architecture.
+
+```text
+                       CANDIDATE
+                           |
+                           v
+                  REACT FRONTEND
+                     (Vite)
+                           |
+                    HTTPS / JSON
+                     Bearer JWT
+                           |
+                           v
+                   FASTAPI BACKEND
+                           |
+          +----------------+----------------+
+          |                |                |
+          v                v                v
+    Authentication   Interview          Resume
+    & Authorization  Management          Parser
+          |                |
+          |        +-------+--------+
+          |        |       |        |
+          |        v       v        v
+          |     Question  Speech   Answer
+          |     Provider   STT    Evaluation
+          |        |       |        |
+          |        v       v        v
+          |       Groq   Groq     Groq
+          |       LLM   Whisper    LLM
+          |                 |
+          +-----------------+
+                           |
+                           v
+                     SQLALCHEMY
+                           |
+                           v
+                       POSTGRESQL
+```
+
+### Architecture Responsibilities
+
+**Frontend**
+- Interview configuration and navigation.
+- Question presentation and speech playback.
+- Microphone recording.
+- Transcript display.
+- Report presentation.
+
+**Backend**
+- Authentication and authorization.
+- Session and question management.
+- Question generation.
+- Audio transcription.
+- Answer persistence.
+- AI evaluation and report generation.
+
+**Database**
+- User accounts.
+- Interview sessions.
+- Ordered questions.
+- Answer transcripts.
+- Evaluation results.
+- Generated reports.
+
+---
+
+## MargdarshakAI Integration Boundary
+
+The assignment asks candidates to explore MargdarshakAI's existing interview-readiness and question-generation capabilities rather than rebuild that workflow.
+
+INTERVIX keeps question generation behind a dedicated question-provider module.
+
+The implementation supports:
+
+- A local representative question bank for supported technical topics and difficulty levels.
+- Contextual question generation through the configured Groq LLM when resume context, job description, or custom topics are supplied.
+- Fallback to the local question bank where applicable.
+
+No documented MargdarshakAI API credentials or integration endpoint were provided for this implementation.
+
+Therefore, this project does not claim a direct MargdarshakAI API integration and does not reverse-engineer private endpoints.
+
+The provider boundary is designed to allow an official documented integration to be added later.
+
+The application focuses on the assignment's core voice-interview workflow: session configuration, spoken questions, answer capture, transcription, evaluation, and reporting.
+
+---
+
+## Interview Workflow
+
+1. The candidate registers or signs in.
+2. The candidate configures interview topics, difficulty, question count, and optional context.
+3. The backend creates an interview session.
+4. Questions are selected or generated by the question provider.
+5. The frontend displays and reads the current question aloud.
+6. The candidate records an answer using the microphone.
+7. Recorded audio is sent to the backend for transcription.
+8. The transcript is displayed and saved against the corresponding question.
+9. The candidate can submit an answer, skip a question, or receive a follow-up question where supported.
+10. The candidate finishes the interview.
+11. The backend evaluates eligible answers.
+12. A structured performance report is generated and stored.
+13. The candidate can revisit the saved session and report.
+
+---
+
+## API Documentation
+
+The backend exposes REST API endpoints under `/api`.
+
+Interactive API documentation:
+
+- **Swagger UI:** https://ai-voice-mock-interview-api.onrender.com/docs
+- **ReDoc:** https://ai-voice-mock-interview-api.onrender.com/redoc
+
+### Health and Topics
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Check API health |
+| GET | `/api/topics` | Retrieve supported topics |
+
+### Authentication
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Authenticate and obtain JWT |
+
+### Interview Sessions
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/sessions` | Create an interview session |
+| GET | `/api/sessions` | Retrieve authenticated user's sessions |
+| GET | `/api/sessions/{session_id}` | Retrieve a session |
+| POST | `/api/sessions/{session_id}/finish` | Finish an interview |
+| POST | `/api/sessions/{session_id}/evaluate` | Evaluate interview answers |
+| GET | `/api/sessions/{session_id}/report` | Retrieve the interview report |
+
+### Answers and Questions
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/sessions/{session_id}/questions/{question_id}/transcribe` | Transcribe recorded audio |
+| PUT | `/api/sessions/{session_id}/questions/{question_id}/answer` | Save an answer transcript |
+| POST | `/api/sessions/{session_id}/questions/{question_id}/skip` | Skip a question |
+| POST | `/api/sessions/{session_id}/questions/{question_id}/follow-up` | Generate a follow-up question |
+
+### Resume
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/resumes/parse` | Parse an uploaded resume PDF |
+
+Authenticated endpoints require a valid Bearer JWT token.
+
+---
+
+## Database Design
+
+INTERVIX uses PostgreSQL with SQLAlchemy ORM.
+
+### Main Entities
+
+| Entity | Purpose |
+|---|---|
+| User | Stores user identity, email, password hash, and account status |
+| InterviewSession | Stores interview configuration, ownership, status, and timestamps |
+| SessionQuestion | Stores ordered questions, categories, topics, and difficulty |
+| Answer | Stores transcripts and answer duration |
+| Evaluation | Stores evaluation status, scores, feedback, and model information |
+| Report | Stores overall performance, summary, strengths, and improvements |
+
+### Relationships
+
+- A user can own multiple interview sessions.
+- An interview session contains multiple ordered questions.
+- A question can have an associated answer.
+- An answer can have an associated evaluation.
+- An interview session can have a generated report.
+
+Session ownership is enforced by the backend when retrieving or modifying authenticated users' sessions.
+
+---
+
+## AI and Speech Providers
+
+### Question Generation and Evaluation — Groq LLM
+
+The Groq API is used for contextual question generation and answer evaluation.
+
+Configured default model:
+
+`openai/gpt-oss-120b`
+
+A local question bank provides representative questions and a fallback where applicable.
+
+### Speech-to-Text — Groq Whisper
+
+Recorded audio is submitted to Groq's transcription API using:
+
+`whisper-large-v3-turbo`
+
+Transcription is performed after recording rather than through continuous real-time streaming.
+
+### Text-to-Speech — Browser Web Speech API
+
+The frontend uses the browser's `speechSynthesis` API to read questions aloud.
+
+This avoids requiring a separate paid text-to-speech service.
+
+### Audio Recording — MediaRecorder API
+
+The browser's `MediaRecorder` API captures candidate responses.
+
+Audio is uploaded for transcription and is not stored as a permanent recording by the application.
+
+### Resume Parsing — PyPDF
+
+The backend extracts text from uploaded PDF resumes and uses the extracted context for personalized question generation.
+
+Resume content is processed in memory rather than stored as a permanent uploaded document.
+
+---
+
+## Evaluation Methodology
+
+Each eligible answer is evaluated across five dimensions.
+
+| Dimension | Description |
+|---|---|
+| Accuracy | Correctness of the technical or conceptual answer |
+| Depth | Explanation quality and level of detail |
+| Clarity | Organization and understandability |
+| Relevance | Alignment with the question |
+| Communication | Effectiveness of expressing the answer |
+
+Each dimension is scored from 1 to 5.
+
+The backend calculates the per-answer overall score from these dimensions. The interview-level score is calculated from eligible evaluated answers.
+
+Answers that are too short or cannot be reliably evaluated are marked as not evaluable rather than being assigned an unsupported score.
+
+The evaluation focuses on the content of the response. It does not claim to measure pronunciation, vocal confidence, or facial expressions.
+
+---
+
+## Security and Reliability
+
+- Passwords are hashed using Argon2.
+- JWT-based authentication protects user-specific operations.
+- Session ownership is checked on backend requests.
+- API secrets are read from environment variables.
+- Uploaded resume files are validated for PDF format, size, and page limits.
+- Audio uploads are validated and size-limited.
+- Transcription and LLM requests include retry handling for temporary failures.
+- Database constraints help prevent duplicate answer records.
+- Frontend authentication handles expired sessions.
+- Synthetic/sample data is used for development and testing.
+
+---
+
+## Local Setup
+
+### Prerequisites
+
+- Python 3.11 or later
+- Node.js and npm
+- PostgreSQL
+- A Groq API key
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/SR-Pradhan/Ai-Voice-Mock-Interview.git
 cd Ai-Voice-Mock-Interview
+```
 
-# backend
+### 2. Configure the Backend
+
+```bash
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # add your values
-uvicorn app.main:app --reload
+cp .env.example .env
+```
 
-# frontend (second terminal, from the project root)
+Update `backend/.env` with your local PostgreSQL connection string, Groq API key, and a strong JWT secret.
+
+Example:
+
+```env
+DATABASE_URL=postgresql://postgres:your-local-password@localhost:5432/intervix
+GROQ_API_KEY=your-groq-api-key
+JWT_SECRET_KEY=replace-with-a-long-random-secret
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+STT_MODEL=whisper-large-v3-turbo
+LLM_MODEL=openai/gpt-oss-120b
+CORS_ORIGINS=http://localhost:5173
+```
+
+Ensure the PostgreSQL database exists before starting the backend.
+
+### 3. Start the Backend
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Backend URL:
+
+`http://localhost:8000`
+
+API documentation:
+
+`http://localhost:8000/docs`
+
+### 4. Configure the Frontend
+
+Open a second terminal:
+
+```bash
 cd frontend
 npm install
 cp .env.example .env
+```
+
+Configure the frontend API URL in `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+### 5. Start the Frontend
+
+```bash
 npm run dev
 ```
 
-## Environment variables
-| Where | Name |
+Frontend URL:
+
+`http://localhost:5173`
+
+Open the application in a supported browser and allow microphone access.
+
+---
+
+## Environment Variables
+
+### Backend
+
+| Variable | Description |
 |---|---|
-| Backend | `DATABASE_URL`, `GROQ_API_KEY`, `STT_MODEL`, `LLM_MODEL`, `CORS_ORIGINS` |
-| Frontend | `VITE_API_URL` |
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `GROQ_API_KEY` | Groq API key |
+| `JWT_SECRET_KEY` | Secret used to sign authentication tokens |
+| `JWT_ALGORITHM` | JWT signing algorithm |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token expiration duration |
+| `STT_MODEL` | Speech transcription model |
+| `LLM_MODEL` | Language model |
+| `CORS_ORIGINS` | Allowed frontend origins |
 
-## API (prefix `/api`)
-| Route | Purpose |
+### Frontend
+
+| Variable | Description |
 |---|---|
-| `GET /health`, `GET /topics` | Status, topics |
-| `POST /sessions` | Create interview |
-| `GET /sessions`, `GET /sessions/{id}` | History, resume |
-| `POST /sessions/{id}/questions/{qid}/transcribe` | Audio to text |
-| `PUT /sessions/{id}/questions/{qid}/answer` | Save answer |
-| `POST /sessions/{id}/questions/{qid}/skip` | Skip |
-| `POST /sessions/{id}/finish` | End interview |
-| `POST /sessions/{id}/evaluate`, `GET /sessions/{id}/report` | Create and read report |
+| `VITE_API_URL` | Backend API base URL |
 
-Session routes require an `X-Client-Id` header.
+Example environment templates are provided:
 
-## Database
-- `sessions`: owner, role, topics, difficulty, count, status, timestamps
-- `session_questions`: copy of each question, order, status
-- `answers`: one per question (unique), transcript, duration
-- `evaluations`: one per answer, scores, feedback, status, reason
-- `reports`: one per session, overall score, summary, strengths, improvements
+- `backend/.env.example`
+- `frontend/.env.example`
 
-Question text is copied into the session, so old reports don't change if the question bank does.
+Never commit real `.env` files, API keys, passwords, or production secrets.
 
-## Evaluation
-Accuracy, depth, clarity, relevance and communication are scored 1 to 5 by the LLM. The reply is validated, and averages are calculated in code. Answers under 5 words, or that can't be judged, are marked not scored. Tone and pronunciation are not judged.
-
-## Provider choices
-| Need | Choice | Trade-off |
-|---|---|---|
-| Text to speech | Browser speechSynthesis | Free; voice varies by browser |
-| Speech to text | Groq Whisper | Accurate; answer arrives after recording, not live |
-| Evaluation | Groq `openai/gpt-oss-120b` | Free tier has rate limits |
-
-## Reliability
-Speech and LLM calls are retried. Progress is saved per question, so a refresh resumes the interview. Duplicate answers are blocked by a database constraint. Failed evaluations can be retried.
-
-## Questions and assumptions
-No documented MargdarshakAI API was provided, so `question_provider.py` is an isolated adapter over a synthetic question bank. No private endpoints are used. The voice agent is turn-based. Role is optional and at least one topic is required.
-
-## Known limitations
-- No authentication; a random browser ID identifies the owner, which is not real security.
-- No rate limiting or database migrations.
-- The server trusts the transcript sent by the client.
-- A refresh during recording loses that recording.
-- Evaluation runs within the request, so long interviews may need a retry.
+---
 
 ## Testing
-See [docs/testing.md](docs/testing.md).
+
+Backend automated tests are written using Pytest.
+
+Run the backend test suite:
+
+```bash
+cd backend
+python -m pytest -v
+```
+
+The latest recorded local test run completed with:
+
+**26 passed, 1 warning.**
+
+The automated tests use isolated test database configuration and mocked external services. They do not constitute a live integration test of production PostgreSQL or the external Groq services.
+
+Build the frontend:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+Check Git whitespace:
+
+```bash
+git diff --check
+```
+
+---
+
+## Deployment
+
+### Frontend — Vercel
+
+The React frontend is deployed on Vercel.
+
+Production URL:
+
+https://ai-voice-mock-interview-mu.vercel.app
+
+Configure `VITE_API_URL` with the deployed backend URL in the Vercel project environment settings.
+
+### Backend — Render
+
+The FastAPI backend is deployed on Render.
+
+Production URL:
+
+https://ai-voice-mock-interview-api.onrender.com
+
+Configure the required backend environment variables in Render's environment settings. Keep secrets out of the repository.
+
+The backend service uses the `backend` directory as its root directory.
+
+---
+
+## Limitations and Future Improvements
+
+### Current Limitations
+
+- Direct MargdarshakAI API integration is not implemented because documented API access was not provided.
+- Question generation uses a representative local question bank and Groq-based contextual generation.
+- Speech playback depends on browser Web Speech API support and available voices.
+- Speech transcription is request-based after recording, not continuous streaming.
+- Transcription quality depends on microphone quality, background noise, language, and the external transcription service.
+- Resume parsing supports text-based PDF files; scanned-image PDFs may not produce usable text.
+- Pronunciation, facial expressions, confidence, and vocal emotion are not evaluated.
+- Automated tests mock external services and do not replace live provider testing.
+- Database migration history needs further improvement.
+- Free hosting may experience cold starts.
+
+### Planned Improvements
+
+- Implement a complete password recovery workflow with secure reset tokens and email delivery.
+- Integrate MargdarshakAI through an official documented API when access becomes available.
+- Add real-time streaming transcription.
+- Improve evaluation consistency through structured evaluation benchmarks.
+- Expand automated integration and end-to-end testing.
+- Improve database migration management.
+- Add additional interview categories and question providers.
+
+---
+
+## Assignment Notes
+
+This implementation prioritizes the end-to-end voice interview workflow requested in the assignment:
+
+- Interview configuration.
+- Spoken questions.
+- Microphone recording.
+- Speech transcription.
+- Answer persistence.
+- AI-powered evaluation.
+- Structured performance reporting.
+
+Where documented MargdarshakAI integration access was unavailable, a modular question-provider adapter and representative question bank were used instead of reverse-engineering private endpoints.
+
+The application uses environment-based secrets and synthetic/sample data for development and testing.
