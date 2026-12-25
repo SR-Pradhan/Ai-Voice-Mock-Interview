@@ -98,23 +98,35 @@ The demonstration covers:
 
 ## Application Screenshots
 
-The following screenshots demonstrate key areas of the application.
+The following screenshots demonstrate the complete INTERVIX user journey, from authentication and interview configuration to voice-based interaction and performance evaluation.
 
-### Interview Setup
+### 1. Login
+![INTERVIX Login](docs/screenshots/login.png)
 
-![Interview Setup](docs/screenshots/setup1.png)
+### 2. Interview Setup
+![Interview Setup](docs/screenshots/interview-setup.png)
 
-### Interview Configuration
+### 3. Interview Summary
+![Interview Summary](docs/screenshots/interview-summary.png)
 
-![Interview Configuration](docs/screenshots/setup3.png)
+### 4. Live Interview
+![Live Voice Interview](docs/screenshots/live-interview.png)
 
-### Resume Personalization
+### 5. Voice-to-Text Transcription
+![Voice Transcription](docs/screenshots/voice-transcription.png)
+
+### 6. Interview Report
+![Interview Report](docs/screenshots/interview-report.png)
+
+### Additional Interface Screenshots
+
+![Application Overview](docs/screenshots/overview.png)
 
 ![Resume Personalization](docs/screenshots/resume-personalization.png)
 
-### Application Overview
+![Setup Interface](docs/screenshots/setup1.png)
 
-![Application Overview](docs/screenshots/overview.png)
+![Additional Setup Interface](docs/screenshots/setup3.png)
 
 ---
 
