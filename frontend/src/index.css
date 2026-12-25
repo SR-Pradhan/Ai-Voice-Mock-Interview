@@ -153,3 +153,51 @@ main>p[role=status]:before{content:"";display:inline-block;width:12px;height:12p
     flex-basis: 100%;
   }
 }
+
+/* Topic selection limit toast */
+.topic-limit-warning {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: min(420px, calc(100vw - 32px));
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid #f0dfbd;
+  border-left: 3px solid #d99a39;
+  border-radius: 10px;
+  color: #916c2f;
+  background: #fffaf0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  font-size: 12px;
+  animation: topic-toast-in 0.22s ease-out;
+}
+
+.topic-limit-warning strong {
+  font-size: 12px;
+}
+
+.topic-limit-warning span {
+  line-height: 1.5;
+}
+
+@keyframes topic-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-limit-warning {
+    animation: none;
+  }
+}
