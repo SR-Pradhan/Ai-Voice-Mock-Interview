@@ -10,6 +10,9 @@ ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 class Settings(BaseSettings):
     # Read .env locally. On Render there is no file, and real env vars are used.
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
 
     # No default: the app fails at startup if these are missing
     database_url: str

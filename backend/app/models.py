@@ -1,11 +1,42 @@
 """Database tables. One class is one table."""
 import uuid
 from datetime import datetime
+from sqlalchemy import Boolean, Index
 
 from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+
+class User(Base):
+    """A registered INTERVIX account."""
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    email: Mapped[str] = mapped_column(
+        String(255),
+        unique=True,
+        index=True,
+        nullable=False,
+    )
+    password_hash: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
 
 
 class InterviewSession(Base):
@@ -14,6 +45,12 @@ class InterviewSession(Base):
 
     # Random UUIDs, so nobody can guess another session's ID
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+    ForeignKey("users.id"),
+    nullable=True,
+    index=True,
+)
+    user: Mapped["User | None"] = relationship()
     client_id: Mapped[str] = mapped_column(String(64), index=True)  # which browser owns it
     role: Mapped[str | None] = mapped_column(String(100))  # optional
     topics: Mapped[list] = mapped_column(JSON)  # e.g. ["React", "SQL"]

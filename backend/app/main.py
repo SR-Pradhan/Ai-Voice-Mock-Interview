@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import answers, reports, resumes, sessions
+from app.api import answers, auth, reports, resumes, sessions
 from app.config import settings
 from app.database import Base, engine
 
@@ -28,6 +28,7 @@ app.include_router(sessions.router)
 app.include_router(answers.router)
 app.include_router(reports.router)
 app.include_router(resumes.router)
+app.include_router(auth.router)
 
 
 @app.get("/api/health")

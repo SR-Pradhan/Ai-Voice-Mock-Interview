@@ -14,11 +14,23 @@ def test_rejects_missing_topics(client):
     assert client.post("/api/sessions", json={"topics": []}).status_code == 422
 
 
-def test_other_browser_cannot_read_session(client, session):
-    response = client.get(
-        f"/api/sessions/{session['id']}", headers={"X-Client-Id": "someone-else"}
+def test_other_user_cannot_read_session(client, session):
+    client.post(
+        "/api/auth/register",
+        json={"email": "other@example.com", "password": "OtherPass123"},
     )
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "other@example.com", "password": "OtherPass123"},
+    )
+    other_client = client.__class__(client.app)
+    other_client.headers.update({
+        "Authorization": f"Bearer {login.json()['access_token']}"
+    })
+
+    response = other_client.get(f"/api/sessions/{session['id']}")
     assert response.status_code == 404
+    other_client.close()
 
 
 def test_duplicate_submit_keeps_one_answer(client, session):
