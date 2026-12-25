@@ -1,6 +1,5 @@
 """Routes to create and read interview sessions."""
 from datetime import datetime, timezone
-from typing import get_args
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -9,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.deps import get_client_id, get_owned_session
 from app.models import InterviewSession, SessionQuestion
-from app.schemas import SessionCreate, SessionOut, Topic
+from app.schemas import SessionCreate, SessionOut, STANDARD_TOPICS
 from app.services.llm import LlmError
 from app.services.question_provider import get_personalized_questions
 
@@ -18,7 +17,7 @@ router = APIRouter(prefix="/api")
 
 @router.get("/topics")
 def list_topics():
-    return list(get_args(Topic))
+    return STANDARD_TOPICS
 
 
 @router.post("/sessions", response_model=SessionOut, status_code=201)

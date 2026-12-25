@@ -13,9 +13,9 @@ export default function App() {
     <div className={isInterview ? "app-shell interview-shell" : "app-shell"}>
       <header className="site-header">
         <div className="header-inner">
-          <Link className="brand" to="/" aria-label="Prepwise home">
-            <span className="brand-mark" aria-hidden="true">P</span>
-            <span>prepwise<span className="brand-period">.</span></span>
+          <Link className="brand" to="/" aria-label="INTERVIX home">
+            <span className="brand-mark" aria-hidden="true">I</span>
+            <span>INTERVIX</span>
           </Link>
           {/* Keep secondary destinations in the nav and expose the main action as a button. */}
           <nav aria-label="Main navigation">
@@ -36,8 +36,9 @@ export default function App() {
         </Routes>
       </div>
       <footer className="site-footer">
-        <span>prepwise<span className="brand-period">.</span></span>
-        <span>Practice with purpose. Improve with every answer.</span>
+        <span>INTERVIX</span>
+        <span>Practice. Perform. Get Hired.</span>
+        <span>© 2026 · Designed & Developed by SR · v1.0.0</span>
       </footer>
     </div>
   );

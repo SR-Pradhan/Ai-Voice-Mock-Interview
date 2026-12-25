@@ -1,17 +1,18 @@
 """Request and response shapes. FastAPI rejects bad input automatically (422)."""
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
-Topic = Literal["React", "Node.js", "FastAPI", "DSA", "System Design", "SQL"]
+STANDARD_TOPICS = ["React", "Node.js", "FastAPI", "DSA", "System Design", "SQL"]
+Topic = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 Difficulty = Literal["Easy", "Medium", "Hard"]
 
 
 class SessionCreate(BaseModel):
     role: str | None = Field(default=None, max_length=100)
-    topics: list[Topic] = Field(default_factory=list)
+    topics: list[Topic] = Field(default_factory=list, max_length=12)
     difficulty: Difficulty | None = None
     question_count: int = Field(default=5, ge=1, le=10)
     resume_context: str | None = Field(default=None, max_length=18000)

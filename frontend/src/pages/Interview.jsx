@@ -182,7 +182,7 @@ export default function Interview() {
   return (
     <div className="interview-workspace">
       <header className="interview-topbar">
-        <Link to="/" className="interview-brand">prepwise<span>.</span></Link>
+        <Link to="/" className="interview-brand">INTERVIX</Link>
         <div><span className="live-indicator" /> LIVE PRACTICE</div>
         <button
           className="exit-button"

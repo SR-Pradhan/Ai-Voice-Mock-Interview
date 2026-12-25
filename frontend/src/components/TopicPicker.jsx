@@ -1,26 +1,41 @@
-// Checkboxes for choosing several topics
-export default function TopicPicker({ topics, selected, onChange }) {
-  // Add the topic if it's unticked, remove it if it's ticked
-  const toggle = (topic) =>
+export default function TopicPicker({
+  topics,
+  selected,
+  onChange,
+  additionalSelectedCount = 0,
+  maxSelected = 12,
+  legend = "Topics (choose one or more)",
+}) {
+  const toggle = (topic) => {
     onChange(
       selected.includes(topic)
-        ? selected.filter((t) => t !== topic)
-        : [...selected, topic]
+        ? selected.filter((item) => item !== topic)
+        : selected.length + additionalSelectedCount < maxSelected
+          ? [...selected, topic]
+          : selected
     );
+  };
 
   return (
     <fieldset>
-      <legend>Topics (choose one or more)</legend>
-      {topics.map((topic) => (
-        <label key={topic}>
-          <input
-            type="checkbox"
-            checked={selected.includes(topic)}
-            onChange={() => toggle(topic)}
-          />
-          {topic}
-        </label>
-      ))}
+      <legend>{legend}</legend>
+      {topics.map((topic) => {
+        const checked = selected.includes(topic);
+        const limitReached =
+          selected.length + additionalSelectedCount >= maxSelected;
+
+        return (
+          <label key={topic}>
+            <input
+              type="checkbox"
+              checked={checked}
+              disabled={!checked && limitReached}
+              onChange={() => toggle(topic)}
+            />
+            {topic}
+          </label>
+        );
+      })}
     </fieldset>
   );
 }

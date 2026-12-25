@@ -8,6 +8,7 @@ import "../styles/resume.css";
 
 // Keep resume uploads small so PDF parsing stays responsive and predictable.
 const MAX_RESUME_SIZE = 5 * 1024 * 1024;
+const MAX_TOPICS = 12;
 
 function formatFileSize(bytes) {
   if (bytes < 1024 * 1024) {
@@ -22,6 +23,7 @@ export default function Setup() {
 
   const [topics, setTopics] = useState([]);
   const [selected, setSelected] = useState([]);
+  const [selectedResumeTopics, setSelectedResumeTopics] = useState([]);
   const [role, setRole] = useState("");
   const [difficulty, setDifficulty] = useState("Medium");
   const [count, setCount] = useState(5);
@@ -64,6 +66,7 @@ export default function Setup() {
     setError("");
     setResumeFile(file);
     setResume(null);
+    setSelectedResumeTopics([]);
     setUseResume(false);
     setResumeStatus("processing");
 
@@ -115,6 +118,7 @@ export default function Setup() {
   function removeResume() {
     setResumeFile(null);
     setResume(null);
+    setSelectedResumeTopics([]);
     setUseResume(false);
     setResumeStatus("idle");
     setError("");
@@ -136,7 +140,9 @@ export default function Setup() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!selected.length) {
+    const selectedTopics = [...selected, ...selectedResumeTopics];
+
+    if (!selectedTopics.length) {
       setError("Choose at least one interview topic.");
       return;
     }
@@ -147,7 +153,7 @@ export default function Setup() {
     try {
       const created = await api.createSession({
         role: role.trim() || null,
-        topics: selected,
+        topics: selectedTopics,
         difficulty: difficulty || null,
         question_count: count,
         resume_context: useResume ? resume?.resume_context || null : null,
@@ -166,6 +172,30 @@ export default function Setup() {
   const skills = resume?.profile?.skills || [];
   const projects = resume?.profile?.projects || [];
   const experience = resume?.profile?.experience || [];
+
+  // Build unique resume-derived topics, excluding the standard topic list.
+  const resumeTopics = [];
+  for (const skill of skills) {
+    if (typeof skill !== "string" || !skill.trim()) continue;
+
+    const topic = skill.trim();
+    const normalized = topic.toLowerCase();
+
+    const alreadyStandard = topics.some(
+      (item) => item.toLowerCase() === normalized
+    );
+    const alreadyAdded = resumeTopics.some(
+      (item) => item.toLowerCase() === normalized
+    );
+
+    if (!alreadyStandard && !alreadyAdded) {
+      resumeTopics.push(topic);
+    }
+
+    if (resumeTopics.length >= MAX_TOPICS) break;
+  }
+
+  const totalSelectedTopics = selected.length + selectedResumeTopics.length;
 
   // Show a confirmation screen after the API successfully creates the session.
   if (session) {
@@ -267,10 +297,47 @@ export default function Setup() {
         </label>
 
         <div className="setup-section-label">
-          <span>02</span>
+          <span>03</span>
           <div>
-            <b>Personalize with your resume</b>
-            <small>Let the interviewer ask about your actual projects and experience.</small>
+            <b>Add job context</b>
+            <small>Optional: tailor questions to a specific job description.</small>
+          </div>
+        </div>
+
+        <label className="setup-field setup-field-full">
+          <span>Job description <small>Optional</small></span>
+          <textarea
+            value={jobDescription}
+            maxLength={8000}
+            placeholder="Paste the job description here. The interviewer will use it to focus on relevant skills and responsibilities…"
+            onChange={(e) => setJobDescription(e.target.value)}
+          />
+          <small className="field-counter">{jobDescription.length.toLocaleString()} / 8,000</small>
+        </label>
+
+        <div className="setup-section-label">
+          <span>04</span>
+          <div>
+            <b>Choose interview topics</b>
+            <small>Select the areas you want to be assessed on.</small>
+          </div>
+        </div>
+
+        <div className="setup-topics">
+          <TopicPicker
+            topics={topics}
+            selected={selected}
+            onChange={setSelected}
+            additionalSelectedCount={selectedResumeTopics.length}
+            maxSelected={MAX_TOPICS}
+          />
+        </div>
+
+        <div className="setup-section-label">
+          <span>05</span>
+          <div>
+            <b>Resume-based personalization</b>
+            <small>Optional: use your actual projects, skills, and experience to personalize questions.</small>
           </div>
         </div>
 
@@ -396,6 +463,23 @@ export default function Setup() {
                 </div>
               )}
 
+              {resumeTopics.length > 0 && (
+                <div className="resume-detail-group resume-topic-group">
+                  <b>RESUME-SPECIFIC TOPICS</b>
+                  <p>Select the technologies you want the interviewer to assess.</p>
+                  <div className="setup-topics">
+                    <TopicPicker
+                      topics={resumeTopics}
+                      selected={selectedResumeTopics}
+                      onChange={setSelectedResumeTopics}
+                      additionalSelectedCount={selected.length}
+                      maxSelected={MAX_TOPICS}
+                      legend="Topics from your resume"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="resume-extract-list">
                 <div>
                   <b>PROJECTS</b>
@@ -427,37 +511,6 @@ export default function Setup() {
           </p>
         </div>
 
-        <div className="setup-section-label">
-          <span>03</span>
-          <div>
-            <b>Add job context</b>
-            <small>Optional: tailor questions to a specific job description.</small>
-          </div>
-        </div>
-
-        <label className="setup-field setup-field-full">
-          <span>Job description <small>Optional</small></span>
-          <textarea
-            value={jobDescription}
-            maxLength={8000}
-            placeholder="Paste the job description here. The interviewer will use it to focus on relevant skills and responsibilities…"
-            onChange={(e) => setJobDescription(e.target.value)}
-          />
-          <small className="field-counter">{jobDescription.length.toLocaleString()} / 8,000</small>
-        </label>
-
-        <div className="setup-section-label">
-          <span>04</span>
-          <div>
-            <b>Choose interview topics</b>
-            <small>Select the areas you want to be assessed on.</small>
-          </div>
-        </div>
-
-        <div className="setup-topics">
-          <TopicPicker topics={topics} selected={selected} onChange={setSelected} />
-        </div>
-
         <label className="setup-field">
           <span>Question count</span>
           <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
@@ -470,14 +523,14 @@ export default function Setup() {
         {/* Keep the primary action and configuration status together. */}
         <div className="setup-submit-row">
           <div>
-            <b>{selected.length ? `${selected.length} topic(s) selected` : "Choose at least one topic"}</b>
+            <b>{totalSelectedTopics ? `${totalSelectedTopics} / ${MAX_TOPICS} topics selected` : "Choose at least one topic"}</b>
             <small>
               {useResume && resume ? "Resume-aware questions enabled" : "Standard topic-based questions"}
               {jobDescription.trim() ? " · Job context added" : ""}
             </small>
           </div>
 
-          <button disabled={busy || resumeBusy || !selected.length}>
+          <button disabled={busy || resumeBusy || !totalSelectedTopics}>
             {busy
               ? "Generating your interview…"
               : resumeBusy
