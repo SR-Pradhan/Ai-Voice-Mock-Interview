@@ -59,7 +59,24 @@ Command: `git diff --check`
 - A successful frontend build does not verify every browser interaction.
 - Manual smoke testing is separate from automated test coverage.
 
-## 6. Summary
+## 6. Manual Voice and Microphone Testing
+
+| Scenario | Expected behavior | Result |
+|---|---|---|
+| Microphone permission denied | Display a clear permission error with recovery instructions. | Verified |
+| Normal speech recording and transcription | Record spoken audio and display the generated transcript. | Verified |
+| Silent recording | Do not generate a transcript when no speech is detected. | Failed before fix; pending re-test |
+
+**Microphone permission denied — browser test evidence**
+
+![Microphone permission denied](screenshots/microphone-permission-denied.png)
+
+
+**Normal speech recording and transcription — browser test evidence**
+
+![Microphone recording and transcription](screenshots/microphone-recording-transcription.png)
+
+## 7. Summary
 
 | Check | Result |
 |---|---|
