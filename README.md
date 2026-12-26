@@ -208,72 +208,174 @@ Provides structured feedback and scores for individual answers.
 
 ---
 
+
 ## System Architecture
 
-INTERVIX follows a modular full-stack architecture.
+INTERVIX follows a modular client-server architecture that separates the React frontend, FastAPI backend, AI services, and PostgreSQL database.
 
-```text
-                       CANDIDATE
-                           |
-                           v
-                  REACT FRONTEND
-                     (Vite)
-                           |
-                    HTTPS / JSON
-                     Bearer JWT
-                           |
-                           v
-                   FASTAPI BACKEND
-                           |
-          +----------------+----------------+
-          |                |                |
-          v                v                v
-    Authentication   Interview          Resume
-    & Authorization  Management          Parser
-          |                |
-          |        +-------+--------+
-          |        |       |        |
-          |        v       v        v
-          |     Question  Speech   Answer
-          |     Provider   STT    Evaluation
-          |        |       |        |
-          |        v       v        v
-          |       Groq   Groq     Groq
-          |       LLM   Whisper    LLM
-          |                 |
-          +-----------------+
-                           |
-                           v
-                     SQLALCHEMY
-                           |
-                           v
-                       POSTGRESQL
+### High-Level Architecture
+
+```mermaid
+flowchart TB
+    C(["Candidate"])
+
+    subgraph FRONTEND["Frontend — React + Vite | Vercel"]
+        direction TB
+        UI["Application Interface<br/>Setup · Interview · History · Reports"]
+        VOICE["Browser SpeechSynthesis<br/>Text-to-Speech"]
+        REC["MediaRecorder API<br/>Microphone Recording"]
+        SILENCE["Audio Activity Detection<br/>Silent Recording Validation"]
+        CLIENT["API Client<br/>HTTP Requests + JWT"]
+
+        UI --> VOICE
+        UI --> REC
+        REC --> SILENCE
+        SILENCE --> CLIENT
+        UI --> CLIENT
+    end
+
+    subgraph BACKEND["Backend — Python + FastAPI | Render"]
+        direction TB
+        API["REST API Routes"]
+
+        subgraph SERVICES["Application Services"]
+            direction LR
+            AUTH["Authentication<br/>JWT + Argon2"]
+            SESSION["Interview Session<br/>Management"]
+            QUESTION["Question Provider<br/>Mock Bank + LLM"]
+            RESUME["Resume Parser<br/>PyPDF"]
+            STT["Speech-to-Text<br/>Service"]
+            EVAL["Answer Evaluation<br/>& Report Generation"]
+        end
+
+        API --> AUTH
+        API --> SESSION
+        API --> RESUME
+        API --> STT
+        API --> EVAL
+        SESSION --> QUESTION
+    end
+
+    subgraph AI["External AI Services — Groq"]
+        direction LR
+        LLM["Groq LLM<br/>openai/gpt-oss-120b"]
+        WHISPER["Groq Whisper<br/>whisper-large-v3-turbo"]
+    end
+
+    subgraph DATA["Persistence Layer"]
+        ORM["SQLAlchemy ORM"]
+        DB[("PostgreSQL<br/>Users · Sessions · Questions<br/>Answers · Evaluations · Reports")]
+        ORM --> DB
+    end
+
+    C --> UI
+    CLIENT <-->|"HTTPS · JSON · Bearer JWT"| API
+
+    QUESTION -->|"Contextual question generation"| LLM
+    RESUME -->|"Extracted resume context"| LLM
+    EVAL -->|"Answer evaluation"| LLM
+    STT -->|"Recorded audio"| WHISPER
+
+    AUTH --> ORM
+    SESSION --> ORM
+    EVAL --> ORM
+    STT --> ORM
 ```
 
-### Architecture Responsibilities
+### Architecture Components
 
-**Frontend**
-- Interview configuration and navigation.
-- Question presentation and speech playback.
-- Microphone recording.
-- Transcript display.
-- Report presentation.
+| Component | Responsibility |
+|---|---|
+| React + Vite | Interview configuration, navigation, voice interaction, transcription display, and reports |
+| Browser Web Speech API | Reads interview questions aloud using `speechSynthesis` |
+| MediaRecorder API | Captures candidate audio responses |
+| Audio Activity Detection | Helps reject silent recordings before transcription |
+| FastAPI | Exposes REST endpoints and coordinates application services |
+| Authentication Service | Handles registration, login, password hashing, and JWT validation |
+| Question Provider | Selects representative questions or generates contextual questions using the LLM |
+| Resume Parser | Extracts text from uploaded PDF resumes using PyPDF |
+| STT Service | Sends recorded audio to Groq Whisper and processes transcription results |
+| Evaluation Service | Evaluates eligible answers and generates structured performance reports |
+| SQLAlchemy | Maps application models to PostgreSQL records |
+| PostgreSQL | Persists users, interview sessions, questions, answers, evaluations, and reports |
+| Groq API | Provides contextual question generation and AI-powered answer evaluation |
+| Groq Whisper | Converts recorded speech into text |
 
-**Backend**
-- Authentication and authorization.
-- Session and question management.
-- Question generation.
-- Audio transcription.
-- Answer persistence.
-- AI evaluation and report generation.
+### Interview Execution Sequence
 
-**Database**
-- User accounts.
-- Interview sessions.
-- Ordered questions.
-- Answer transcripts.
-- Evaluation results.
-- Generated reports.
+The following diagram illustrates how the frontend, backend, database, and AI providers interact during an interview.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Candidate
+    participant UI as React Frontend
+    participant API as FastAPI Backend
+    participant DB as PostgreSQL
+    participant LLM as Groq LLM
+    participant STT as Groq Whisper
+
+    C->>UI: Register / Sign in
+    UI->>API: Authentication request
+    API->>DB: Validate or create user
+    DB-->>API: User record
+    API-->>UI: JWT access token
+
+    C->>UI: Configure interview
+    UI->>API: Create interview session
+    API->>DB: Persist session configuration
+    API->>LLM: Generate contextual questions
+    LLM-->>API: Generated questions
+    API->>DB: Save questions
+    API-->>UI: Return interview session
+
+    loop Each interview question
+        UI->>C: Display and read question aloud
+        C->>UI: Record spoken answer
+        UI->>UI: Check audio activity
+        UI->>API: Upload recorded audio
+        API->>STT: Request speech transcription
+        STT-->>API: Transcribed answer
+        API-->>UI: Return transcript
+        C->>UI: Review and submit transcript
+        UI->>API: Save answer
+        API->>DB: Persist answer
+        DB-->>API: Confirmation
+        API-->>UI: Answer saved
+    end
+
+    C->>UI: Finish interview
+    UI->>API: Finish session / Request evaluation
+    API->>DB: Retrieve eligible answers
+    API->>LLM: Evaluate answers
+    LLM-->>API: Scores and structured feedback
+    API->>DB: Save evaluations and report
+    API-->>UI: Evaluation results
+    UI-->>C: Display performance report
+```
+
+### Core Data Flow
+
+1. **Authentication:** The candidate registers or signs in. FastAPI validates credentials and issues a JWT access token.
+2. **Interview configuration:** The frontend sends selected topics, difficulty, question count, and optional resume or job-description context.
+3. **Question generation:** The question provider uses the local representative question bank and contextual Groq LLM generation where applicable.
+4. **Voice interaction:** React displays each question and browser `speechSynthesis` reads it aloud.
+5. **Audio capture:** `MediaRecorder` captures the candidate's response. Frontend audio activity detection helps reject silent recordings.
+6. **Transcription:** The recorded audio is uploaded to FastAPI and transcribed through Groq Whisper.
+7. **Answer persistence:** The candidate can review and submit the transcript. The backend saves the answer against its corresponding interview question.
+8. **Evaluation:** Eligible answers are evaluated by the Groq LLM across five dimensions: accuracy, depth, clarity, relevance, and communication.
+9. **Reporting:** The backend stores evaluation results and report data in PostgreSQL. The frontend displays the final performance report.
+
+### Deployment Architecture
+
+| Layer | Platform | Responsibility |
+|---|---|---|
+| Frontend | Vercel | Hosts the React production application |
+| Backend | Render | Runs the FastAPI application and REST API |
+| Database | Neon PostgreSQL | Managed relational database |
+| AI Services | Groq API | LLM-based question generation, answer evaluation, and Whisper transcription |
+
+The frontend communicates with the backend using HTTPS and JSON requests. Authenticated operations use Bearer JWT authentication. API keys and other sensitive configuration values remain in backend environment variables.
 
 ---
 
